@@ -52,7 +52,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
-            onClick={() => { router.invalidate(); reset(); }}
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
             className="rounded-full bg-foreground px-5 py-2.5 text-sm text-primary-foreground"
           >
             Try again
@@ -71,25 +74,54 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "The Good AI! — Responsible AI for Environmental Journalism" },
-      { name: "description", content: "Building Responsible AI for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak." },
-      { name: "author", content: "The Good AI! Initiative" },
-      { property: "og:site_name", content: "The Good AI!" },
-      { property: "og:title", content: "The Good AI! — Responsible AI for Environmental Journalism" },
-      { property: "og:description", content: "Building Responsible AI for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak." },
+      { title: "AI for Good Journalism — Responsible AI for Environmental Journalism" },
+      {
+        name: "description",
+        content:
+          "Exploring Responsible Artificial Intelligence for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak.",
+      },
+      { name: "author", content: "AI for Good Journalism" },
+      { property: "og:site_name", content: "AI for Good Journalism" },
+      {
+        property: "og:title",
+        content: "AI for Good Journalism — Responsible AI for Environmental Journalism",
+      },
+      {
+        property: "og:description",
+        content:
+          "Exploring Responsible Artificial Intelligence for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "The Good AI! — Responsible AI for Environmental Journalism" },
-      { name: "twitter:description", content: "Building Responsible AI for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/524772ca-5db6-4af6-98ab-47b16e1e03b0/id-preview-bb613044--d48172a9-c0cd-4743-a8c9-4d23ae8230d6.lovable.app-1783413144426.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/524772ca-5db6-4af6-98ab-47b16e1e03b0/id-preview-bb613044--d48172a9-c0cd-4743-a8c9-4d23ae8230d6.lovable.app-1783413144426.png" },
+      {
+        name: "twitter:title",
+        content: "AI for Good Journalism — Responsible AI for Environmental Journalism",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Exploring Responsible Artificial Intelligence for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/524772ca-5db6-4af6-98ab-47b16e1e03b0/id-preview-bb613044--d48172a9-c0cd-4743-a8c9-4d23ae8230d6.lovable.app-1783413144426.png",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/524772ca-5db6-4af6-98ab-47b16e1e03b0/id-preview-bb613044--d48172a9-c0cd-4743-a8c9-4d23ae8230d6.lovable.app-1783413144426.png",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@400;500;600&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..900;1,300..900&display=swap",
+      },
     ],
     scripts: [
       {
@@ -97,8 +129,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
-          name: "The Good AI!",
-          description: "International initiative exploring responsible AI for environmental journalism in Indonesia.",
+          name: "AI for Good Journalism",
+          description:
+            "International initiative exploring responsible AI for environmental journalism in Indonesia.",
           founder: [
             { "@type": "Organization", name: "Icebauhaus" },
             { "@type": "Organization", name: "Labtek Indie" },
@@ -132,7 +165,12 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-foreground focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-full">Skip to content</a>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-foreground focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-full"
+      >
+        Skip to content
+      </a>
       <Nav />
       <main id="main">
         <Outlet />

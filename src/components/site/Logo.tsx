@@ -1,0 +1,58 @@
+import logoImg from "@/assets/logo.png";
+
+interface LogoProps {
+  variant?: "full-color" | "monochrome-dark" | "monochrome-light";
+  className?: string;
+  size?: "sm" | "md" | "lg" | "xl";
+}
+
+export function Logo({ variant = "full-color", className = "", size = "md" }: LogoProps) {
+  const sizeClasses = {
+    sm: "h-9 md:h-10 w-auto",
+    md: "h-12 md:h-14 w-auto",
+    lg: "h-16 md:h-20 w-auto",
+    xl: "h-22 md:h-28 w-auto",
+  };
+
+  const filterClass =
+    variant === "monochrome-light"
+      ? "brightness-0 invert"
+      : variant === "monochrome-dark"
+        ? "brightness-0"
+        : "";
+
+  return (
+    <div className={`inline-flex items-center select-none ${className}`}>
+      <img
+        src={logoImg}
+        alt="AI for Good Journalism"
+        className={`${sizeClasses[size]} object-contain ${filterClass}`}
+        loading="eager"
+      />
+    </div>
+  );
+}
+
+export function LogoIcon({
+  variant = "full-color",
+  className = "h-9 w-auto",
+}: {
+  variant?: LogoProps["variant"];
+  className?: string;
+}) {
+  const filterClass =
+    variant === "monochrome-light"
+      ? "brightness-0 invert"
+      : variant === "monochrome-dark"
+        ? "brightness-0"
+        : "";
+
+  return (
+    <img
+      src={logoImg}
+      alt="AI for Good Journalism Logo"
+      className={`${className} object-contain ${filterClass}`}
+      loading="eager"
+    />
+  );
+}
