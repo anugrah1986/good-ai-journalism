@@ -15,7 +15,7 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const siteData = await fetchPublicSiteData();
         const baseUrl = (
-          siteData.settings.siteUrl || "https://www.aiforgoodjournalism.com"
+          siteData.settings.siteUrl || "https://goodai.hahabid.com"
         ).replace(/\/$/, "");
         const defaultLastMod = new Date().toISOString().split("T")[0];
 

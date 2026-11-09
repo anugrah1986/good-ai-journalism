@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://www.aiforgoodjournalism.com/sitemap.xml
+Sitemap: https://goodai.hahabid.com/sitemap.xml

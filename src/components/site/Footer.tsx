@@ -114,7 +114,7 @@ export function Footer({
             © {new Date().getFullYear()} {siteName} — Open by design.
           </p>
           <div className="flex items-center gap-4">
-            <span>www.aiforgoodjournalism.com</span>
+            <span>goodai.hahabid.com</span>
             <Link
               to="/admin"
               className="text-muted-foreground hover:text-[#4E427F] underline-offset-4 hover:underline"

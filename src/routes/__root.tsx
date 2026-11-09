@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       loaderData?.settings?.siteDescription ??
       "Exploring Responsible Artificial Intelligence for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak.";
     const siteUrl = (
-      loaderData?.settings?.siteUrl ?? "https://www.aiforgoodjournalism.com"
+      loaderData?.settings?.siteUrl ?? "https://goodai.hahabid.com"
     ).replace(/\/$/, "");
     const rawOgImage = loaderData?.settings?.ogImage || "/logo.png";
     const ogImage = rawOgImage.startsWith("http") ? rawOgImage : `${siteUrl}${rawOgImage}`;

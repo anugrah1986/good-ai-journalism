@@ -10,7 +10,7 @@ export const Route = createFileRoute("/contact")({
     return await getPublicSiteDataServerFn();
   },
   head: ({ loaderData }) => {
-    const siteUrl = loaderData?.settings?.siteUrl ?? "https://www.aiforgoodjournalism.com";
+    const siteUrl = loaderData?.settings?.siteUrl ?? "https://goodai.hahabid.com";
     const siteName = loaderData?.settings?.siteName ?? "AI for Good Journalism";
     const title = `Contact — ${siteName}`;
     const description =

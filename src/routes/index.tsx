@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
     const description =
       settings?.siteDescription ??
       "Exploring Responsible Artificial Intelligence for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak.";
-    const siteUrl = settings?.siteUrl ?? "https://www.aiforgoodjournalism.com";
+    const siteUrl = settings?.siteUrl ?? "https://goodai.hahabid.com";
 
     return {
       meta: [

@@ -470,7 +470,7 @@ export async function handleUpdateSiteSettings(data: {
     .update(siteSettings)
     .set({
       ...data,
-      siteUrl: sanitizeUrl(data.siteUrl, "https://www.aiforgoodjournalism.com"),
+      siteUrl: sanitizeUrl(data.siteUrl, "https://goodai.hahabid.com"),
       ogImage: sanitizeUrl(data.ogImage, "/logo.png"),
     })
     .where(eq(siteSettings.id, 1));

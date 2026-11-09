@@ -6,7 +6,7 @@ export const DEFAULT_SITE_SETTINGS = {
   siteTagline: "Responsible AI for Environmental Journalism",
   siteDescription:
     "Exploring Responsible Artificial Intelligence for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak.",
-  siteUrl: "https://www.aiforgoodjournalism.com",
+  siteUrl: "https://goodai.hahabid.com",
   ogImage: "/logo.png",
   contactEmail: "hello@aiforgoodjournalism.com",
   contactLocation: "Bandung, Indonesia",

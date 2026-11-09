@@ -35,7 +35,15 @@ async function main() {
     await db.insert(siteSettings).values(DEFAULT_SITE_SETTINGS);
     console.log("  ✓ Seeded site_settings");
   } else {
-    console.log("  • site_settings already exists");
+    if (existingSettings[0].siteUrl === "https://www.aiforgoodjournalism.com") {
+      await db
+        .update(siteSettings)
+        .set({ siteUrl: "https://goodai.hahabid.com" })
+        .where(eq(siteSettings.id, 1));
+      console.log("  ✓ Updated site_settings.siteUrl to https://goodai.hahabid.com");
+    } else {
+      console.log("  • site_settings already exists");
+    }
   }
 
   const existingPhases = await db.select().from(journeyPhases);
