@@ -1,30 +1,47 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, Download, FileText, BookOpen, Wrench, Layers } from "lucide-react";
+import { Search, Download, FileText, BookOpen, Wrench, Layers, ArrowUpRight } from "lucide-react";
+import { getPublicSiteDataServerFn } from "@/functions/cms-fns";
+import type { ResourceCategory } from "@/db/schema";
 
 export const Route = createFileRoute("/resources")({
-  head: () => ({
-    meta: [
-      { title: "Open Resources — AI for Good Journalism" },
-      {
-        name: "description",
-        content:
-          "A digital knowledge library of research, learning materials, tools and documentation from AI for Good Journalism initiative.",
-      },
-      { property: "og:title", content: "Open Resources — AI for Good Journalism" },
-      {
-        property: "og:description",
-        content: "Free, open and openly licensed resources from the program.",
-      },
-      { property: "og:url", content: "/resources" },
-    ],
-    links: [{ rel: "canonical", href: "/resources" }],
-  }),
+  loader: async () => {
+    return await getPublicSiteDataServerFn();
+  },
+  head: ({ loaderData }) => {
+    const siteUrl = loaderData?.settings?.siteUrl ?? "https://www.aiforgoodjournalism.com";
+    const siteName = loaderData?.settings?.siteName ?? "AI for Good Journalism";
+    const title = `Open Resources — ${siteName}`;
+    const description =
+      "A digital knowledge library of research, learning materials, tools and documentation from AI for Good Journalism initiative.";
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: `${siteUrl}/resources` },
+      ],
+      links: [{ rel: "canonical", href: `${siteUrl}/resources` }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: title,
+            description,
+            url: `${siteUrl}/resources`,
+          }),
+        },
+      ],
+    };
+  },
   component: ResourcesPage,
 });
 
-type Cat = "Research" | "Learning Materials" | "Tools" | "Documentation";
-const categories: { name: "All" | Cat; icon: React.ReactNode }[] = [
+const categories: { name: "All" | ResourceCategory; icon: React.ReactNode }[] = [
   { name: "All", icon: <Layers className="h-3.5 w-3.5" /> },
   { name: "Research", icon: <FileText className="h-3.5 w-3.5" /> },
   { name: "Learning Materials", icon: <BookOpen className="h-3.5 w-3.5" /> },
@@ -32,115 +49,30 @@ const categories: { name: "All" | Cat; icon: React.ReactNode }[] = [
   { name: "Documentation", icon: <FileText className="h-3.5 w-3.5" /> },
 ];
 
-type Resource = {
-  title: string;
-  category: Cat;
-  description: string;
-  type: string;
-  lang: string;
-  date: string;
-  featured?: boolean;
-  tint: string;
-};
-const resources: Resource[] = [
-  {
-    title: "Landscape Review: AI in Environmental Journalism",
-    category: "Research",
-    description: "A synthesis of current tools, practices and open questions across the field.",
-    type: "PDF",
-    lang: "EN / ID",
-    date: "Mar 2026",
-    featured: true,
-    tint: "#59B0A0",
-  },
-  {
-    title: "Newsroom Needs Assessment (Indonesia)",
-    category: "Research",
-    description:
-      "Findings from interviews with environmental reporters, editors and independent media.",
-    type: "PDF",
-    lang: "ID",
-    date: "Apr 2026",
-    featured: true,
-    tint: "#52B1E0",
-  },
-  {
-    title: "Co-creation Workshop Kit",
-    category: "Learning Materials",
-    description:
-      "Facilitator notes, activities and worksheets for running responsible AI workshops.",
-    type: "ZIP",
-    lang: "EN / ID",
-    date: "May 2026",
-    tint: "#4E427F",
-  },
-  {
-    title: "Prompting for Environmental Reporting",
-    category: "Learning Materials",
-    description: "A short guide to using generative AI carefully in investigative reporting.",
-    type: "PDF",
-    lang: "EN",
-    date: "Jun 2026",
-    tint: "#59B0A0",
-  },
-  {
-    title: "Field Verification Prototype",
-    category: "Tools",
-    description: "Open prototype for cross-checking claims about environmental data.",
-    type: "Web",
-    lang: "EN",
-    date: "Jul 2026",
-    tint: "#52B1E0",
-  },
-  {
-    title: "Bias & Transparency Checklist",
-    category: "Documentation",
-    description: "A working checklist for newsrooms adopting AI systems.",
-    type: "MD",
-    lang: "EN / ID",
-    date: "Aug 2026",
-    tint: "#4E427F",
-  },
-  {
-    title: "Model Card Template for Newsrooms",
-    category: "Documentation",
-    description: "A lightweight template to document AI models used in reporting.",
-    type: "MD",
-    lang: "EN",
-    date: "Sep 2026",
-    tint: "#59B0A0",
-  },
-  {
-    title: "Open Education Resource: Responsible AI 101",
-    category: "Learning Materials",
-    description: "A modular course introducing responsible AI for journalists and students.",
-    type: "Web",
-    lang: "EN / ID",
-    date: "Oct 2026",
-    tint: "#52B1E0",
-  },
-];
+type LoadedResource = Awaited<ReturnType<typeof getPublicSiteDataServerFn>>["resources"][number];
 
 function ResourcesPage() {
+  const { resources } = Route.useLoaderData();
   const [q, setQ] = useState("");
-  const [cat, setCat] = useState<"All" | Cat>("All");
+  const [cat, setCat] = useState<"All" | ResourceCategory>("All");
 
   const filtered = useMemo(
     () =>
       resources.filter(
         (r) =>
           (cat === "All" || r.category === cat) &&
-          (q.trim() === "" || (r.title + r.description).toLowerCase().includes(q.toLowerCase())),
+          (q.trim() === "" ||
+            (r.title + " " + r.description).toLowerCase().includes(q.toLowerCase())),
       ),
-    [q, cat],
+    [resources, q, cat],
   );
 
-  const featured = resources.filter((r) => r.featured);
+  const featured = useMemo(() => resources.filter((r) => r.isFeatured), [resources]);
 
   return (
     <>
       <section className="container-x pt-14 md:pt-24 pb-10">
-        <p className="eyebrow text-[#59B0A0]">Open Resources</p>
+        <p className="eyebrow">Open Resources</p>
         <h1 className="mt-4 font-display text-4xl sm:text-5xl md:text-6xl font-extrabold max-w-4xl leading-[1.08] text-[#1E1B2E]">
           A living <span className="text-[#4E427F]">knowledge library</span>, openly shared.
         </h1>
@@ -183,17 +115,19 @@ function ResourcesPage() {
       </section>
 
       {/* Featured */}
-      <section className="container-x pb-16">
-        <p className="eyebrow text-[#59B0A0] mb-4">Featured</p>
-        <div className="grid gap-5 md:grid-cols-2">
-          {featured.map((r) => (
-            <ResourceCard key={r.title} r={r} large />
-          ))}
-        </div>
-      </section>
+      {featured.length > 0 && (
+        <section className="container-x pb-16">
+          <p className="eyebrow mb-4">Featured</p>
+          <div className="grid gap-5 md:grid-cols-2">
+            {featured.map((r) => (
+              <ResourceCard key={r.id} r={r} large />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="container-x pb-24 md:pb-32">
-        <p className="eyebrow text-[#59B0A0] mb-4">All resources ({filtered.length})</p>
+        <p className="eyebrow mb-4">All resources ({filtered.length})</p>
         {filtered.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-border p-16 text-center">
             <p className="font-display text-2xl font-bold text-[#1E1B2E]">Nothing quite matches.</p>
@@ -204,7 +138,7 @@ function ResourcesPage() {
         ) : (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filtered.map((r) => (
-              <ResourceCard key={r.title} r={r} />
+              <ResourceCard key={r.id} r={r} />
             ))}
           </div>
         )}
@@ -213,23 +147,34 @@ function ResourcesPage() {
   );
 }
 
-function ResourceCard({ r, large }: { r: Resource; large?: boolean }) {
+function ResourceCard({ r, large }: { r: LoadedResource; large?: boolean }) {
   return (
     <article className="soft-card soft-card-hover overflow-hidden flex flex-col border border-border">
       <div
         className={`relative ${large ? "h-44" : "h-32"} overflow-hidden`}
         style={{ background: `linear-gradient(135deg, ${r.tint}30, ${r.tint}10)` }}
       >
+        {r.thumbnailUrl && (
+          <img
+            src={r.thumbnailUrl}
+            alt={r.title}
+            loading="lazy"
+            decoding="async"
+            width={640}
+            height={360}
+            className="absolute inset-0 h-full w-full object-cover opacity-85"
+          />
+        )}
         <div
           className="absolute inset-0 opacity-20"
           style={{ background: `radial-gradient(ellipse at 80% 20%, white, transparent 60%)` }}
         />
         <div className="absolute bottom-3 left-4 flex items-center gap-2">
-          <span className="rounded-full bg-white/90 backdrop-blur px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1E1B2E] shadow-xs">
+          <span className="rounded-full bg-white/95 backdrop-blur px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1E1B2E] shadow-xs">
             {r.category}
           </span>
-          <span className="rounded-full bg-white/90 backdrop-blur px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1E1B2E] shadow-xs">
-            {r.type}
+          <span className="rounded-full bg-white/95 backdrop-blur px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1E1B2E] shadow-xs">
+            {r.fileType}
           </span>
         </div>
       </div>
@@ -237,16 +182,35 @@ function ResourceCard({ r, large }: { r: Resource; large?: boolean }) {
         <h3
           className={`font-display ${large ? "text-xl" : "text-lg"} font-bold text-[#1E1B2E] leading-tight`}
         >
-          {r.title}
+          <Link
+            to="/resources/$slug"
+            params={{ slug: r.slug }}
+            className="hover:text-[#4E427F] transition-colors"
+          >
+            {r.title}
+          </Link>
         </h3>
         <p className="mt-2 text-xs text-muted-foreground flex-1 leading-relaxed">{r.description}</p>
-        <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-xs text-muted-foreground">
+        <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-xs text-muted-foreground gap-2">
           <span className="font-medium">
-            {r.lang} · {r.date}
+            {r.language} · {r.publishedDateLabel}
           </span>
-          <button className="inline-flex items-center gap-1.5 rounded-full bg-[#4E427F] text-white px-3 py-1.5 text-xs font-semibold hover:bg-[#3D3366] transition-colors shadow-xs">
-            <Download className="h-3 w-3" /> Download
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/resources/$slug"
+              params={{ slug: r.slug }}
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-white px-3 py-1.5 text-xs font-semibold text-[#1E1B2E] hover:border-[#246B5E] transition-colors"
+            >
+              Read <ArrowUpRight className="h-3 w-3" />
+            </Link>
+            <a
+              href={r.fileUrl || "#"}
+              download={r.fileType !== "Web" ? "" : undefined}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#4E427F] text-white px-3 py-1.5 text-xs font-semibold hover:bg-[#3D3366] transition-colors shadow-xs"
+            >
+              <Download className="h-3 w-3" /> Download
+            </a>
+          </div>
         </div>
       </div>
     </article>

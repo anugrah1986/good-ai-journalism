@@ -1,40 +1,70 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowUpRight,
-  Sparkles,
-  Leaf,
-  BookOpen,
-  Users,
-  Compass,
-  FileText,
-  Microscope,
-} from "lucide-react";
-import heroImg from "@/assets/hero.jpg";
-import whyImg from "@/assets/why.jpg";
+import { ArrowUpRight, Sparkles } from "lucide-react";
+import heroAvif from "@/assets/hero-1080.avif";
+import hero1080Webp from "@/assets/hero-1080.webp";
+import hero640Webp from "@/assets/hero-640.webp";
+import why960Webp from "@/assets/why-960.webp";
+import why640Webp from "@/assets/why-640.webp";
 import { BackgroundShapes } from "@/components/site/Shapes";
+import { DynamicIcon } from "@/components/site/DynamicIcon";
+import { getPublicSiteDataServerFn } from "@/functions/cms-fns";
+import { getAccessibleTextColor } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "AI for Good Journalism — Responsible AI for Environmental Journalism" },
-      {
-        name: "description",
-        content:
-          "Exploring Responsible Artificial Intelligence for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak.",
-      },
-      { property: "og:title", content: "AI for Good Journalism" },
-      {
-        property: "og:description",
-        content: "Responsible AI for environmental journalism in Indonesia.",
-      },
-      { property: "og:url", content: "/" },
-    ],
-    links: [{ rel: "canonical", href: "/" }],
-  }),
+  loader: async () => {
+    return await getPublicSiteDataServerFn();
+  },
+  head: ({ loaderData }) => {
+    const settings = loaderData?.settings;
+    const siteName = settings?.siteName ?? "AI for Good Journalism";
+    const title = `${siteName} — ${settings?.siteTagline ?? "Responsible AI for Environmental Journalism"}`;
+    const description =
+      settings?.siteDescription ??
+      "Exploring Responsible Artificial Intelligence for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak.";
+    const siteUrl = settings?.siteUrl ?? "https://www.aiforgoodjournalism.com";
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: `${siteUrl}/` },
+      ],
+      links: [
+        { rel: "canonical", href: `${siteUrl}/` },
+        {
+          rel: "preload",
+          as: "image",
+          href: heroAvif,
+          type: "image/avif",
+          fetchPriority: "high",
+        },
+      ],
+    };
+  },
   component: Home,
 });
 
+function renderHighlightedText(fullText: string, highlight: string, highlightClassName: string) {
+  if (!highlight || !fullText.includes(highlight)) {
+    return fullText;
+  }
+  const idx = fullText.indexOf(highlight);
+  const before = fullText.slice(0, idx);
+  const after = fullText.slice(idx + highlight.length);
+  return (
+    <>
+      {before}
+      <span className={highlightClassName}>{highlight}</span>
+      {after}
+    </>
+  );
+}
+
 function Home() {
+  const { settings, phases, partners } = Route.useLoaderData();
+
   return (
     <>
       {/* HERO */}
@@ -43,19 +73,20 @@ function Home() {
         <div className="container-x relative pt-10 md:pt-16 pb-20 md:pb-28">
           <div className="grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14 items-center">
             <div className="animate-fade-up">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#59B0A0]/30 bg-[#59B0A0]/10 px-3.5 py-1.5 text-xs font-semibold text-[#1E1B2E]">
-                <span className="h-2 w-2 rounded-full bg-[#59B0A0]" />
-                An International Research Initiative · 2025 →
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#59B0A0]/40 bg-[#59B0A0]/10 px-3.5 py-1.5 text-xs font-semibold text-[#1E1B2E]">
+                <span className="h-2 w-2 rounded-full bg-[#246B5E]" />
+                {settings.heroBadge}
               </div>
               <h1 className="mt-6 font-display text-[2.6rem] font-extrabold leading-[1.05] sm:text-6xl md:text-6xl text-[#1E1B2E]">
-                Building <span className="text-[#59B0A0]">Responsible AI</span> for Environmental
-                Journalism in Indonesia.
+                {renderHighlightedText(
+                  settings.heroTitle,
+                  settings.heroHighlight,
+                  "text-[#246B5E]",
+                )}
               </h1>
               <p className="mt-6 max-w-xl text-base md:text-lg text-muted-foreground leading-relaxed">
-                <strong className="text-[#4E427F] font-semibold">AI for Good Journalism</strong>{" "}
-                explores how artificial intelligence can support journalists, strengthen
-                environmental reporting, and expand access to reliable information through locally
-                grounded knowledge and open collaboration.
+                <strong className="text-[#4E427F] font-semibold">{settings.siteName}</strong>{" "}
+                {settings.heroSubtitle.replace(/^AI for Good Journalism\s*/i, "")}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
@@ -66,7 +97,7 @@ function Home() {
                 </Link>
                 <Link
                   to="/resources"
-                  className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-6 py-3 text-sm font-semibold hover:border-[#59B0A0] hover:bg-[#59B0A0]/5 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-6 py-3 text-sm font-semibold hover:border-[#246B5E] hover:bg-[#59B0A0]/5 transition-colors"
                 >
                   View Open Resources
                 </Link>
@@ -74,8 +105,8 @@ function Home() {
 
               <dl className="mt-12 grid grid-cols-3 gap-6 max-w-lg border-t border-border pt-6">
                 {[
-                  { k: "3", v: "Partner organizations" },
-                  { k: "5", v: "Program phases" },
+                  { k: String(partners.length || 3), v: "Partner organizations" },
+                  { k: String(phases.length || 5), v: "Program phases" },
                   { k: "∞", v: "Open resources" },
                 ].map((s) => (
                   <div key={s.v}>
@@ -88,22 +119,32 @@ function Home() {
 
             <div className="relative animate-fade-up" style={{ animationDelay: "150ms" }}>
               <div className="relative aspect-[5/6] overflow-hidden rounded-3xl border border-border shadow-lg">
-                <img
-                  src={heroImg}
-                  alt="An Indonesian journalist with a notebook amid tropical landscapes and abstract shapes representing knowledge networks."
-                  width={1600}
-                  height={1200}
-                  className="h-full w-full object-cover"
-                />
+                <picture>
+                  <source srcSet={heroAvif} type="image/avif" />
+                  <source
+                    srcSet={`${hero640Webp} 640w, ${hero1080Webp} 1080w`}
+                    sizes="(max-width: 768px) 92vw, 560px"
+                    type="image/webp"
+                  />
+                  <img
+                    src={hero1080Webp}
+                    alt="An Indonesian journalist with a notebook amid tropical landscapes and abstract shapes representing knowledge networks."
+                    width={1080}
+                    height={810}
+                    fetchPriority="high"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                </picture>
               </div>
               <div className="absolute -bottom-6 -left-6 hidden sm:block soft-card p-4.5 max-w-[240px] bg-white border border-[#59B0A0]/30 shadow-md">
-                <p className="eyebrow text-[#59B0A0]">Field note</p>
+                <p className="eyebrow">Field note</p>
                 <p className="mt-1 text-xs font-medium text-[#1E1B2E] leading-snug">
-                  “Technology should serve journalism — not replace it.”
+                  {settings.heroFieldNote}
                 </p>
               </div>
               <div className="absolute -top-4 -right-4 hidden sm:flex items-center gap-2 rounded-full bg-[#FAF8F5] border border-[#52B1E0]/30 px-3.5 py-1.5 text-xs font-semibold text-[#4E427F] shadow-xs">
-                <Sparkles className="h-3.5 w-3.5 text-[#52B1E0]" /> Human × AI × Environment
+                <Sparkles className="h-3.5 w-3.5 text-[#1B658A]" /> Human × AI × Environment
               </div>
             </div>
           </div>
@@ -113,15 +154,16 @@ function Home() {
       {/* MARQUEE / partners strip */}
       <section aria-label="Collaborators" className="border-y border-border bg-[#FAFBFD]">
         <div className="container-x py-6 flex flex-wrap items-center justify-between gap-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#59B0A0]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#246B5E]">
             A collaboration by
           </p>
           <div className="flex flex-wrap items-center gap-x-10 gap-y-3 font-display text-lg font-bold text-[#1E1B2E]">
-            <span>Icebauhaus</span>
-            <span className="text-border">·</span>
-            <span>Labtek Indie</span>
-            <span className="text-border">·</span>
-            <span>BandungBergerak</span>
+            {partners.map((p, idx) => (
+              <span key={p.id} className="inline-flex items-center gap-10">
+                {idx > 0 && <span className="text-border">·</span>}
+                <span>{p.name}</span>
+              </span>
+            ))}
           </div>
         </div>
       </section>
@@ -131,34 +173,26 @@ function Home() {
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-20 items-center">
           <div className="relative aspect-square overflow-hidden rounded-3xl border border-border">
             <img
-              src={whyImg}
+              src={why960Webp}
+              srcSet={`${why640Webp} 640w, ${why960Webp} 960w`}
+              sizes="(max-width: 768px) 92vw, 560px"
               alt="Hands holding an open notebook with pressed leaves and sketches surrounded by tropical plants."
               loading="lazy"
-              width={1200}
-              height={1200}
+              decoding="async"
+              width={960}
+              height={960}
               className="h-full w-full object-cover"
             />
           </div>
           <div>
-            <p className="eyebrow text-[#59B0A0]">Why this matters</p>
+            <p className="eyebrow">{settings.whyEyebrow}</p>
             <h2 className="mt-4 font-display text-3xl md:text-4xl font-extrabold text-[#1E1B2E] leading-[1.1]">
-              The future of AI depends on <span className="text-[#52B1E0]">whose knowledge</span> is
-              represented.
+              {renderHighlightedText(settings.whyTitle, settings.whyHighlight, "text-[#1B658A]")}
             </h2>
             <div className="mt-6 space-y-4 text-base text-muted-foreground leading-relaxed font-medium">
-              <p>
-                Artificial intelligence is transforming how information is produced, distributed and
-                consumed — and with it, how the public understands the world around them.
-              </p>
-              <p>
-                Yet the future of AI depends on whose stories are amplified, whose realities are
-                included, and whose local knowledge shapes the systems being built.
-              </p>
-              <p className="text-[#1E1B2E] font-semibold">
-                AI for Good Journalism explores how AI can become a meaningful tool for
-                environmental journalism by connecting technology, local knowledge and newsroom
-                practices.
-              </p>
+              <p>{settings.whyParagraph1}</p>
+              <p>{settings.whyParagraph2}</p>
+              <p className="text-[#1E1B2E] font-semibold">{settings.whyParagraph3}</p>
             </div>
           </div>
         </div>
@@ -169,43 +203,28 @@ function Home() {
         <div className="container-x py-24 md:py-32">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
             <div>
-              <p className="eyebrow text-[#59B0A0]">Project at a glance</p>
+              <p className="eyebrow">Project at a glance</p>
               <h2 className="mt-3 font-display text-3xl md:text-4xl font-extrabold max-w-2xl leading-[1.1] text-[#1E1B2E]">
                 A shared inquiry across research, journalism and technology.
               </h2>
             </div>
             <Link
               to="/about"
-              className="text-xs font-bold uppercase tracking-wider text-[#4E427F] hover:text-[#59B0A0] transition-colors"
+              className="text-xs font-bold uppercase tracking-wider text-[#4E427F] hover:text-[#246B5E] transition-colors"
             >
               Read the full brief →
             </Link>
           </div>
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            <GlanceCard
-              color="#59B0A0"
-              icon={<Users className="h-5 w-5" />}
-              title="Partners"
-              items={["Icebauhaus", "Labtek Indie", "BandungBergerak"]}
-            />
-            <GlanceCard
-              color="#52B1E0"
-              icon={<Leaf className="h-5 w-5" />}
-              title="Focus"
-              items={["Artificial Intelligence", "Environmental Journalism", "Open Knowledge"]}
-            />
-            <GlanceCard
-              color="#4E427F"
-              icon={<Compass className="h-5 w-5" />}
-              title="Approach"
-              items={["Research", "Experimentation", "Co-creation"]}
-            />
-            <GlanceCard
-              color="#59B0A0"
-              icon={<BookOpen className="h-5 w-5" />}
-              title="Outputs"
-              items={["Research", "Workshops", "Open Resources", "Public Documentation"]}
-            />
+            {settings.glanceCards.map((card) => (
+              <GlanceCard
+                key={card.title}
+                color={card.color}
+                icon={<DynamicIcon name={card.icon} className="h-5 w-5" />}
+                title={card.title}
+                items={card.items}
+              />
+            ))}
           </div>
         </div>
       </section>
@@ -214,73 +233,44 @@ function Home() {
       <section className="container-x py-24 md:py-32">
         <div className="flex items-end justify-between flex-wrap gap-6 mb-12">
           <div>
-            <p className="eyebrow text-[#59B0A0]">Featured highlights</p>
+            <p className="eyebrow">Featured highlights</p>
             <h2 className="mt-3 font-display text-3xl md:text-4xl font-extrabold max-w-2xl leading-[1.1] text-[#1E1B2E]">
               A journey shared openly, step by step.
             </h2>
           </div>
           <Link
             to="/journey"
-            className="text-xs font-bold uppercase tracking-wider text-[#4E427F] hover:text-[#59B0A0] transition-colors"
+            className="text-xs font-bold uppercase tracking-wider text-[#4E427F] hover:text-[#246B5E] transition-colors"
           >
             See full journey →
           </Link>
         </div>
 
         <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-          {[
-            {
-              n: "01",
-              t: "Research",
-              d: "Understanding newsroom needs and the AI landscape.",
-              icon: <Microscope className="h-4 w-4" />,
-            },
-            {
-              n: "02",
-              t: "Workshop",
-              d: "Bringing journalists and technologists into shared inquiry.",
-              icon: <Users className="h-4 w-4" />,
-            },
-            {
-              n: "03",
-              t: "Experiment",
-              d: "Prototyping responsible AI tools with local context.",
-              icon: <Sparkles className="h-4 w-4" />,
-            },
-            {
-              n: "04",
-              t: "Publication",
-              d: "Documenting reflections, insights and case studies.",
-              icon: <FileText className="h-4 w-4" />,
-            },
-            {
-              n: "05",
-              t: "OER",
-              d: "Open education resources for wider communities.",
-              icon: <BookOpen className="h-4 w-4" />,
-            },
-          ].map((s, i) => (
-            <li key={s.t} className="soft-card soft-card-hover p-6 group">
+          {phases.map((s, i) => (
+            <li key={s.id} className="soft-card soft-card-hover p-6 group">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#59B0A0]">
-                  Phase {s.n}
+                <span className="text-xs font-bold uppercase tracking-wider text-[#246B5E]">
+                  Phase {s.phaseNumber}
                 </span>
                 <span className="grid place-items-center h-8 w-8 rounded-full bg-muted group-hover:bg-[#EBF7F5] transition-colors text-[#4E427F]">
-                  {s.icon}
+                  <DynamicIcon name={s.icon} className="h-4 w-4" />
                 </span>
               </div>
-              <h3 className="mt-5 font-display text-xl font-bold text-[#1E1B2E]">{s.t}</h3>
-              <p className="mt-2 text-xs text-muted-foreground leading-relaxed">{s.d}</p>
+              <h3 className="mt-5 font-display text-xl font-bold text-[#1E1B2E]">{s.shortTitle}</h3>
+              <p className="mt-2 text-xs text-muted-foreground leading-relaxed">{s.shortDesc}</p>
               <Link
                 to="/journey"
-                className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#4E427F] group-hover:text-[#59B0A0] transition-colors"
+                className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#4E427F] group-hover:text-[#246B5E] transition-colors"
               >
                 Learn more <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
               <div className="mt-5 h-1.5 rounded-full bg-muted overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-[#59B0A0] via-[#52B1E0] to-[#4E427F]"
-                  style={{ width: `${(i + 1) * 20}%` }}
+                  style={{
+                    width: `${Math.min(100, ((i + 1) / Math.max(phases.length, 1)) * 100)}%`,
+                  }}
                 />
               </div>
             </li>
@@ -293,7 +283,7 @@ function Home() {
         <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-[#FAF8F5] via-white to-[#FAFBFD] p-10 md:p-16 shadow-xs">
           <BackgroundShapes />
           <div className="relative max-w-2xl">
-            <p className="eyebrow text-[#59B0A0]">Join the conversation</p>
+            <p className="eyebrow">Join the conversation</p>
             <h2 className="mt-3 font-display text-3xl md:text-4xl font-extrabold leading-[1.1] text-[#1E1B2E]">
               Curious? Skeptical? Building alongside us?
             </h2>
@@ -310,7 +300,7 @@ function Home() {
               </Link>
               <Link
                 to="/resources"
-                className="rounded-full border border-border bg-white px-6 py-3 text-sm font-semibold hover:border-[#59B0A0] hover:bg-[#59B0A0]/5 transition-colors"
+                className="rounded-full border border-border bg-white px-6 py-3 text-sm font-semibold hover:border-[#246B5E] hover:bg-[#59B0A0]/5 transition-colors"
               >
                 Browse resources
               </Link>
@@ -333,6 +323,7 @@ function GlanceCard({
   title: string;
   items: string[];
 }) {
+  const textColor = getAccessibleTextColor(color);
   return (
     <div className="soft-card soft-card-hover p-6 relative overflow-hidden">
       <div
@@ -342,11 +333,11 @@ function GlanceCard({
       <div className="relative">
         <div
           className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
-          style={{ color }}
+          style={{ color: textColor }}
         >
           <span
             className="grid place-items-center h-8 w-8 rounded-full"
-            style={{ backgroundColor: `${color}1A`, color }}
+            style={{ backgroundColor: `${color}22`, color: textColor }}
           >
             {icon}
           </span>

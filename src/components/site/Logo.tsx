@@ -1,4 +1,4 @@
-import logoImg from "@/assets/logo.png";
+import logoOptImg from "@/assets/logo-opt.webp";
 
 interface LogoProps {
   variant?: "full-color" | "monochrome-dark" | "monochrome-light";
@@ -24,10 +24,12 @@ export function Logo({ variant = "full-color", className = "", size = "md" }: Lo
   return (
     <div className={`inline-flex items-center select-none ${className}`}>
       <img
-        src={logoImg}
+        src={logoOptImg}
         alt="AI for Good Journalism"
+        width={320}
+        height={178}
+        decoding="async"
         className={`${sizeClasses[size]} object-contain ${filterClass}`}
-        loading="eager"
       />
     </div>
   );
@@ -49,10 +51,12 @@ export function LogoIcon({
 
   return (
     <img
-      src={logoImg}
+      src={logoOptImg}
       alt="AI for Good Journalism Logo"
+      width={320}
+      height={178}
+      decoding="async"
       className={`${className} object-contain ${filterClass}`}
-      loading="eager"
     />
   );
 }

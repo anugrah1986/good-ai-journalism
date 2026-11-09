@@ -44,12 +44,47 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+function withPerformanceAndSecurityHeaders(request: Request, response: Response): Response {
+  const url = new URL(request.url);
+  const headers = new Headers(response.headers);
+
+  // OWASP A05: Hardened HTTP Security Headers
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("X-Frame-Options", "SAMEORIGIN");
+  headers.set("X-XSS-Protection", "0");
+  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+  headers.set(
+    "Content-Security-Policy",
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+  );
+
+  if (url.pathname.startsWith("/admin")) {
+    headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  } else {
+    const isPublicGet =
+      request.method === "GET" && response.status === 200 && !url.pathname.startsWith("/_serverFn");
+
+    if (isPublicGet && !headers.has("Cache-Control")) {
+      headers.set("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=86400");
+    }
+  }
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const rawResponse = await handler.fetch(request, env, ctx);
+      const response = await normalizeCatastrophicSsrResponse(rawResponse);
+      return withPerformanceAndSecurityHeaders(request, response);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

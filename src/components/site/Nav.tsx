@@ -48,7 +48,7 @@ export function Nav() {
               key={l.to}
               to={l.to}
               activeOptions={{ exact: l.to === "/" }}
-              className="px-3.5 py-1.5 text-xs font-semibold text-muted-foreground rounded-full hover:text-[#4E427F] hover:bg-white transition-all"
+              className="px-3.5 py-1.5 text-xs font-semibold text-[#1E1B2E]/80 rounded-full hover:text-[#4E427F] hover:bg-white transition-all"
               activeProps={{ className: "!text-[#4E427F] !bg-white !shadow-xs" }}
             >
               {l.label}
@@ -59,13 +59,13 @@ export function Nav() {
         <div className="hidden lg:flex items-center gap-2.5">
           <Link
             to="/journey"
-            className="rounded-full border border-[#59B0A0]/40 text-[#1E1B2E] font-medium px-4 py-2 text-xs hover:border-[#59B0A0] hover:bg-[#59B0A0]/10 transition-colors"
+            className="rounded-full border border-[#59B0A0]/50 text-[#1E1B2E] font-semibold px-4 py-2 text-xs hover:border-[#246B5E] hover:bg-[#59B0A0]/10 transition-colors"
           >
             Follow Journey
           </Link>
           <Link
             to="/resources"
-            className="rounded-full bg-[#4E427F] text-white font-medium px-4.5 py-2 text-xs hover:bg-[#3D3366] shadow-xs transition-colors"
+            className="rounded-full bg-[#4E427F] text-white font-semibold px-4.5 py-2 text-xs hover:bg-[#3D3366] shadow-xs transition-colors"
           >
             Explore Resources
           </Link>
@@ -100,7 +100,7 @@ export function Nav() {
               <Link
                 to="/journey"
                 onClick={() => setOpen(false)}
-                className="rounded-full border border-[#59B0A0]/40 px-4 py-2.5 text-xs font-semibold text-center text-[#1E1B2E]"
+                className="rounded-full border border-[#59B0A0]/50 px-4 py-2.5 text-xs font-semibold text-center text-[#1E1B2E]"
               >
                 Follow Journey
               </Link>

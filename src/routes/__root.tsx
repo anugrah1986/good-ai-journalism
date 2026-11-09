@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -13,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Nav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
+import { getPublicSiteDataServerFn } from "@/functions/cms-fns";
 
 function NotFoundComponent() {
   return (
@@ -70,79 +72,91 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "AI for Good Journalism — Responsible AI for Environmental Journalism" },
-      {
-        name: "description",
-        content:
-          "Exploring Responsible Artificial Intelligence for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak.",
-      },
-      { name: "author", content: "AI for Good Journalism" },
-      { property: "og:site_name", content: "AI for Good Journalism" },
-      {
-        property: "og:title",
-        content: "AI for Good Journalism — Responsible AI for Environmental Journalism",
-      },
-      {
-        property: "og:description",
-        content:
-          "Exploring Responsible Artificial Intelligence for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      {
-        name: "twitter:title",
-        content: "AI for Good Journalism — Responsible AI for Environmental Journalism",
-      },
-      {
-        name: "twitter:description",
-        content:
-          "Exploring Responsible Artificial Intelligence for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak.",
-      },
-      {
-        property: "og:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/524772ca-5db6-4af6-98ab-47b16e1e03b0/id-preview-bb613044--d48172a9-c0cd-4743-a8c9-4d23ae8230d6.lovable.app-1783413144426.png",
-      },
-      {
-        name: "twitter:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/524772ca-5db6-4af6-98ab-47b16e1e03b0/id-preview-bb613044--d48172a9-c0cd-4743-a8c9-4d23ae8230d6.lovable.app-1783413144426.png",
-      },
-    ],
-    links: [
-      { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..900;1,300..900&display=swap",
-      },
-    ],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          name: "AI for Good Journalism",
-          description:
-            "International initiative exploring responsible AI for environmental journalism in Indonesia.",
-          founder: [
-            { "@type": "Organization", name: "Icebauhaus" },
-            { "@type": "Organization", name: "Labtek Indie" },
-            { "@type": "Organization", name: "BandungBergerak" },
-          ],
-        }),
-      },
-    ],
-  }),
+  loader: async () => {
+    return await getPublicSiteDataServerFn();
+  },
+  head: ({ loaderData }) => {
+    const siteName = loaderData?.settings?.siteName ?? "AI for Good Journalism";
+    const siteTagline =
+      loaderData?.settings?.siteTagline ?? "Responsible AI for Environmental Journalism";
+    const fullTitle = `${siteName} — ${siteTagline}`;
+    const description =
+      loaderData?.settings?.siteDescription ??
+      "Exploring Responsible Artificial Intelligence for Environmental Journalism in Indonesia. An initiative by Icebauhaus, Labtek Indie and BandungBergerak.";
+    const siteUrl = (
+      loaderData?.settings?.siteUrl ?? "https://www.aiforgoodjournalism.com"
+    ).replace(/\/$/, "");
+    const rawOgImage = loaderData?.settings?.ogImage || "/logo.png";
+    const ogImage = rawOgImage.startsWith("http") ? rawOgImage : `${siteUrl}${rawOgImage}`;
+    const founders = (
+      loaderData?.partners ?? [
+        { name: "Icebauhaus" },
+        { name: "Labtek Indie" },
+        { name: "BandungBergerak" },
+      ]
+    ).map((p) => ({
+      "@type": "Organization",
+      name: p.name,
+    }));
+
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "theme-color", content: "#4E427F" },
+        { title: fullTitle },
+        { name: "description", content: description },
+        { name: "author", content: siteName },
+        { property: "og:site_name", content: siteName },
+        { property: "og:title", content: fullTitle },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:image", content: ogImage },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: fullTitle },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: ogImage },
+      ],
+      links: [
+        {
+          rel: "preload",
+          href: "/fonts/montserrat-latin-wght-normal.woff2",
+          as: "font",
+          type: "font/woff2",
+          crossOrigin: "anonymous",
+        },
+        { rel: "stylesheet", href: appCss },
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "icon", href: "/favicon.png", type: "image/png" },
+        { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Organization",
+                "@id": `${siteUrl}/#organization`,
+                name: siteName,
+                url: siteUrl,
+                description,
+                founder: founders,
+              },
+              {
+                "@type": "WebSite",
+                "@id": `${siteUrl}/#website`,
+                url: siteUrl,
+                name: siteName,
+                publisher: { "@id": `${siteUrl}/#organization` },
+              },
+            ],
+          }),
+        },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -153,9 +167,6 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-        <link rel="icon" type="image/png" href="/favicon.png?v=2" />
-        <link rel="shortcut icon" href="/favicon.ico?v=2" />
         <HeadContent />
       </head>
       <body>
@@ -168,6 +179,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const data = Route.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAdminRoute = pathname.startsWith("/admin");
+
+  if (isAdminRoute) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <Outlet />
+      </QueryClientProvider>
+    );
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <a
@@ -180,7 +203,11 @@ function RootComponent() {
       <main id="main">
         <Outlet />
       </main>
-      <Footer />
+      <Footer
+        siteName={data?.settings?.siteName}
+        siteDescription={data?.settings?.siteDescription}
+        partnerNames={data?.partners?.map((p) => p.name)}
+      />
     </QueryClientProvider>
   );
 }
