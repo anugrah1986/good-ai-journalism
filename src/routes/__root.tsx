@@ -133,6 +133,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ],
       scripts: [
         {
+          src: "https://www.googletagmanager.com/gtm.js?id=GTM-W5GNXF3D",
+          async: true,
+        },
+        {
+          children: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());`,
+        },
+        {
           type: "application/ld+json",
           children: JSON.stringify({
             "@context": "https://schema.org",
