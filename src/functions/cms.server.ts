@@ -109,52 +109,60 @@ export async function handleAdminLogin(data: { email: string; password: string }
     };
   }
 
-  const userRows = await db.select().from(users).where(eq(users.email, email)).limit(1);
-  const user = userRows[0];
+  try {
+    const userRows = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    const user = userRows[0];
 
-  if (!user || !verifyPassword(data.password, user.passwordHash)) {
+    if (!user || !verifyPassword(data.password, user.passwordHash)) {
+      return {
+        ok: false as const,
+        error: "Email atau password tidak sesuai.",
+      };
+    }
+
+    resetRateLimit(rateKey);
+
+    // Clean up expired sessions asynchronously
+    await db
+      .delete(sessions)
+      .where(lt(sessions.expiresAt, new Date()))
+      .catch(() => undefined);
+
+    const rawToken = randomBytes(32).toString("hex");
+    const hashedToken = hashSessionToken(rawToken);
+    const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
+
+    // OWASP A02: Store only the SHA-256 hash of the session token in MySQL
+    await db.insert(sessions).values({
+      id: hashedToken,
+      userId: user.id,
+      expiresAt,
+    });
+
+    setCookie(SESSION_COOKIE_NAME, rawToken, {
+      httpOnly: true,
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: SESSION_TTL_DAYS * 24 * 60 * 60,
+    });
+
+    return {
+      ok: true as const,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+      },
+    };
+  } catch (err) {
+    console.error("Database error during handleAdminLogin:", err);
     return {
       ok: false as const,
-      error: "Email atau password tidak sesuai.",
+      error: "Koneksi database MySQL gagal di server (periksa DATABASE_URL pada file .env).",
     };
   }
-
-  resetRateLimit(rateKey);
-
-  // Clean up expired sessions asynchronously
-  await db
-    .delete(sessions)
-    .where(lt(sessions.expiresAt, new Date()))
-    .catch(() => undefined);
-
-  const rawToken = randomBytes(32).toString("hex");
-  const hashedToken = hashSessionToken(rawToken);
-  const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
-
-  // OWASP A02: Store only the SHA-256 hash of the session token in MySQL
-  await db.insert(sessions).values({
-    id: hashedToken,
-    userId: user.id,
-    expiresAt,
-  });
-
-  setCookie(SESSION_COOKIE_NAME, rawToken, {
-    httpOnly: true,
-    path: "/",
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: SESSION_TTL_DAYS * 24 * 60 * 60,
-  });
-
-  return {
-    ok: true as const,
-    user: {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-    },
-  };
 }
 
 export async function handleAdminLogout() {

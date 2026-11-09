@@ -11,17 +11,31 @@ cd "$APP_DIR"
 
 mkdir -p logs public/uploads backups/mysql
 
-# Load environment variables from .env if present
+# Backup .env before git operations so it is never lost
 if [ -f ".env" ]; then
-  set -a
-  # shellcheck disable=SC1091
-  source .env
-  set +a
+  cp -f ".env" "$HOME/.good-ai-journalism.env.bak" 2>/dev/null || true
+elif [ -f "$HOME/.good-ai-journalism.env.bak" ]; then
+  echo "♻️ Restoring .env from $HOME/.good-ai-journalism.env.bak..."
+  cp -f "$HOME/.good-ai-journalism.env.bak" ".env"
 fi
 
 echo "🚀 [1/6] Fetching latest code from origin/main..."
 git fetch origin main
 git reset --hard origin/main
+
+# Restore .env if git reset affected it, and load variables
+if [ ! -f ".env" ] && [ -f "$HOME/.good-ai-journalism.env.bak" ]; then
+  cp -f "$HOME/.good-ai-journalism.env.bak" ".env"
+fi
+if [ -f ".env" ]; then
+  echo "✅ Loaded .env configuration from $APP_DIR/.env"
+  set -a
+  # shellcheck disable=SC1091
+  source .env
+  set +a
+else
+  echo "⚠️ File $APP_DIR/.env tidak ditemukan! Pastikan sudah membuat file .env di server."
+fi
 
 echo "📦 [2/6] Installing dependencies..."
 npm ci --prefer-offline --no-audit
