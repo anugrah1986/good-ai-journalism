@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://goodai.hahabid.com/sitemap.xml
+Sitemap: https://goodai.id/sitemap.xml

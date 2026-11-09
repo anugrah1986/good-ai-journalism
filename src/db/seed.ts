@@ -35,12 +35,15 @@ async function main() {
     await db.insert(siteSettings).values(DEFAULT_SITE_SETTINGS);
     console.log("  ✓ Seeded site_settings");
   } else {
-    if (existingSettings[0].siteUrl === "https://www.aiforgoodjournalism.com") {
+    if (
+      existingSettings[0].siteUrl === "https://www.aiforgoodjournalism.com" ||
+      existingSettings[0].siteUrl === "https://goodai.hahabid.com"
+    ) {
       await db
         .update(siteSettings)
-        .set({ siteUrl: "https://goodai.hahabid.com" })
+        .set({ siteUrl: "https://goodai.id" })
         .where(eq(siteSettings.id, 1));
-      console.log("  ✓ Updated site_settings.siteUrl to https://goodai.hahabid.com");
+      console.log("  ✓ Updated site_settings.siteUrl to https://goodai.id");
     } else {
       console.log("  • site_settings already exists");
     }

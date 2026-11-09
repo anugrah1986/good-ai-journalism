@@ -48,7 +48,7 @@ Isi file `.env` di VPS:
 
 ```env
 DATABASE_URL="mysql://goodai_user:GantiPasswordKuatDisini123!@127.0.0.1:3306/good_ai_journalism"
-SITE_URL="https://goodai.hahabid.com"
+SITE_URL="https://goodai.id"
 SESSION_SECRET="isi-dengan-string-acak-minimal-32-karakter"
 PORT="3005"
 ```
@@ -68,11 +68,11 @@ pm2 save
 
 ## 2. Konfigurasi Nginx (Cloudflare Flexible SSL)
 
-Karena domain **`https://goodai.hahabid.com`** menggunakan **Cloudflare Flexible SSL**, enkripsi HTTPS ditangani di sisi Cloudflare dan diteruskan ke VPS melalui HTTP Port 80 (tidak perlu generate sertifikat Certbot di server):
+Karena domain **`https://goodai.id`** menggunakan **Cloudflare Flexible SSL**, enkripsi HTTPS ditangani di sisi Cloudflare dan diteruskan ke VPS melalui HTTP Port 80 (tidak perlu generate sertifikat Certbot di server):
 
 ```bash
-sudo cp /var/www/good-ai-journalism/deploy/nginx.conf /etc/nginx/sites-available/goodai.hahabid.com.conf
-sudo ln -sf /etc/nginx/sites-available/goodai.hahabid.com.conf /etc/nginx/sites-enabled/goodai.hahabid.com.conf
+sudo cp /var/www/good-ai-journalism/deploy/nginx.conf /etc/nginx/sites-available/goodai.id.conf
+sudo ln -sf /etc/nginx/sites-available/goodai.id.conf /etc/nginx/sites-enabled/goodai.id.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
 

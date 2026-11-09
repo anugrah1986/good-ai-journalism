@@ -9,7 +9,7 @@ export const Route = createFileRoute("/program")({
     return await getPublicSiteDataServerFn();
   },
   head: ({ loaderData }) => {
-    const siteUrl = loaderData?.settings?.siteUrl ?? "https://goodai.hahabid.com";
+    const siteUrl = loaderData?.settings?.siteUrl ?? "https://goodai.id";
     const siteName = loaderData?.settings?.siteName ?? "AI for Good Journalism";
     const title = `Program — ${siteName}`;
     const description =
