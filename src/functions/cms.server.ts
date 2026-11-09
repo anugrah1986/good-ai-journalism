@@ -225,11 +225,17 @@ export async function fetchPublicSiteData() {
       ]);
 
       const rawSettings = settingsRows[0] ?? DEFAULT_SITE_SETTINGS;
+      const normalizedSiteUrl =
+        rawSettings.siteUrl === "https://www.aiforgoodjournalism.com" ||
+        rawSettings.siteUrl === "https://goodai.hahabid.com"
+          ? "https://goodai.id"
+          : rawSettings.siteUrl;
 
       return {
         settings: {
           ...DEFAULT_SITE_SETTINGS,
           ...rawSettings,
+          siteUrl: normalizedSiteUrl,
           updatedAt:
             "updatedAt" in rawSettings && rawSettings.updatedAt instanceof Date
               ? rawSettings.updatedAt.toISOString()
@@ -403,12 +409,18 @@ export async function handleGetAdminDashboardData() {
     ]);
 
   const rawSettings = settingsRows[0] ?? DEFAULT_SITE_SETTINGS;
+  const normalizedSiteUrl =
+    rawSettings.siteUrl === "https://www.aiforgoodjournalism.com" ||
+    rawSettings.siteUrl === "https://goodai.hahabid.com"
+      ? "https://goodai.id"
+      : rawSettings.siteUrl;
 
   return {
     admin,
     settings: {
       ...DEFAULT_SITE_SETTINGS,
       ...rawSettings,
+      siteUrl: normalizedSiteUrl,
       updatedAt:
         "updatedAt" in rawSettings && rawSettings.updatedAt instanceof Date
           ? rawSettings.updatedAt.toISOString()

@@ -58,12 +58,9 @@ fi
 chmod -R o+rX .output public 2>/dev/null || true
 
 echo "🗄️ [4/6] Pushing Drizzle MySQL schema changes..."
-if npx drizzle-kit push --force; then
-  echo "🌱 [5/6] Ensuring initial seed data exists..."
-  npx tsx src/db/seed.ts || echo "⚠️ Seed warning: continuing deployment..."
-else
-  echo "⚠️ Database push skipped/failed (pastikan DATABASE_URL di file .env sudah sesuai). Continuing to start PM2..."
-fi
+npx drizzle-kit push --force || echo "⚠️ Database push skipped/failed (pastikan DATABASE_URL di file .env sudah sesuai). Continuing..."
+echo "🌱 [5/6] Ensuring initial seed data exists..."
+npx tsx src/db/seed.ts || echo "⚠️ Seed warning: continuing deployment..."
 
 echo "🔄 [6/6] Restarting PM2 process cleanly..."
 APP_PORT="${PORT:-3005}"
