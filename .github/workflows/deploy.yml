@@ -74,7 +74,14 @@ jobs:
             export PATH="/usr/local/bin:$HOME/.nvm/versions/node/$(ls $HOME/.nvm/versions/node 2>/dev/null | tail -n 1)/bin:$PATH"
             [ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc" || true
             [ -f "$HOME/.profile" ] && source "$HOME/.profile" || true
-            APP_DIR="${{ secrets.VPS_APP_DIR || '/var/www/good-ai-journalism' }}"
+            RAW_DIR="${{ secrets.VPS_APP_DIR }}"
+            if [ -n "$RAW_DIR" ] && [ -f "$RAW_DIR/package.json" ]; then
+              APP_DIR="$RAW_DIR"
+            else
+              APP_DIR="/var/www/good-ai-journalism"
+            fi
             cd "$APP_DIR"
+            git fetch origin main
+            git reset --hard origin/main
             chmod +x ./scripts/deploy-vps.sh ./scripts/backup-mysql.sh
             ./scripts/deploy-vps.sh
