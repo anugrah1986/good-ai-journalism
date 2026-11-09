@@ -74,13 +74,14 @@ jobs:
             export PATH="/usr/local/bin:$HOME/.nvm/versions/node/$(ls $HOME/.nvm/versions/node 2>/dev/null | tail -n 1)/bin:$PATH"
             [ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc" || true
             [ -f "$HOME/.profile" ] && source "$HOME/.profile" || true
-            RAW_DIR="${{ secrets.VPS_APP_DIR }}"
-            if [ -n "$RAW_DIR" ] && [ -f "$RAW_DIR/package.json" ]; then
-              APP_DIR="$RAW_DIR"
-            else
-              APP_DIR="/var/www/good-ai-journalism"
-            fi
+            APP_DIR="/var/www/good-ai-journalism"
+            mkdir -p "$APP_DIR"
             cd "$APP_DIR"
+            if [ ! -d ".git" ]; then
+              echo "🔧 Restoring .git repository in $APP_DIR..."
+              git init -b main
+              git remote add origin git@github.com:anugrah1986/good-ai-journalism.git || git remote set-url origin git@github.com:anugrah1986/good-ai-journalism.git
+            fi
             git fetch origin main
             git reset --hard origin/main
             chmod +x ./scripts/deploy-vps.sh ./scripts/backup-mysql.sh
