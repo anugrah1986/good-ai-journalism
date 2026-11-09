@@ -22,8 +22,8 @@ export const Route = createFileRoute("/admin/login")({
 
 function AdminLoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("admin@aiforgoodjournalism.com");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -83,6 +83,8 @@ function AdminLoginPage() {
                   id="email"
                   type="email"
                   required
+                  autoComplete="email"
+                  placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full rounded-xl border border-border bg-white pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-[#4E427F]"
@@ -100,6 +102,8 @@ function AdminLoginPage() {
                   id="password"
                   type="password"
                   required
+                  autoComplete="current-password"
+                  placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full rounded-xl border border-border bg-white pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-[#4E427F]"
@@ -124,11 +128,6 @@ function AdminLoginPage() {
               {loading ? "Signing in..." : "Sign in to Dashboard"}
             </button>
           </form>
-
-          <div className="mt-6 rounded-xl bg-muted/70 p-3.5 text-[11px] text-muted-foreground">
-            <p className="font-semibold text-[#1E1B2E]">Default Local Credentials:</p>
-            <p className="mt-0.5 font-mono">admin@aiforgoodjournalism.com / admin123</p>
-          </div>
         </div>
       </div>
     </div>
