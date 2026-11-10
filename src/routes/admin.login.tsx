@@ -46,7 +46,7 @@ function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#FAFBFD] flex flex-col justify-center items-center px-4 py-12">
+    <div className="min-h-dvh bg-[#FAFBFD] flex flex-col justify-center items-center px-4 py-8 sm:py-12">
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center justify-between">
           <Link
@@ -60,10 +60,10 @@ function AdminLoginPage() {
           </span>
         </div>
 
-        <div className="soft-card p-8 md:p-10 bg-white">
+        <div className="soft-card p-4 sm:p-8 md:p-10 bg-white">
           <div className="flex flex-col items-start">
             <Logo size="md" />
-            <h1 className="mt-6 font-display text-2xl font-extrabold text-[#1E1B2E]">
+            <h1 className="mt-5 sm:mt-6 font-display text-xl sm:text-2xl font-extrabold text-[#1E1B2E]">
               Sign in to CMS Admin
             </h1>
             <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">
@@ -72,7 +72,7 @@ function AdminLoginPage() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-6 sm:mt-7 space-y-4">
             <div>
               <label htmlFor="email" className="block text-xs font-semibold text-[#1E1B2E]">
                 Email Address
@@ -87,7 +87,7 @@ function AdminLoginPage() {
                   placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-white pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-[#4E427F]"
+                  className="w-full rounded-xl border border-border bg-white pl-10 pr-4 py-2.5 sm:py-3 text-sm focus:outline-none focus:border-[#4E427F]"
                 />
               </div>
             </div>
@@ -106,7 +106,7 @@ function AdminLoginPage() {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-white pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-[#4E427F]"
+                  className="w-full rounded-xl border border-border bg-white pl-10 pr-4 py-2.5 sm:py-3 text-sm focus:outline-none focus:border-[#4E427F]"
                 />
               </div>
             </div>

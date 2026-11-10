@@ -37,43 +37,57 @@ export function Footer({
   }
 
   return (
-    <footer className="mt-24 border-t border-border bg-[#FAFBFD]">
-      <div className="container-x py-16 grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
+    <footer className="mt-20 sm:mt-24 border-t border-border bg-[#FAFBFD]">
+      <div className="container-x py-12 md:py-16 grid gap-8 sm:gap-10 grid-cols-1 sm:grid-cols-2 md:grid-cols-12">
+        {/* Brand & Collaboration info */}
+        <div className="col-span-1 sm:col-span-2 md:col-span-4 lg:col-span-5">
           <div className="flex items-center gap-2 mb-2">
             <Logo size="lg" />
           </div>
-          <p className="mt-4 max-w-sm text-sm text-muted-foreground leading-relaxed">
+          <p className="mt-4 max-w-sm text-xs sm:text-sm text-muted-foreground leading-relaxed">
             {siteDescription}
           </p>
-          <p className="mt-6 text-xs font-bold uppercase tracking-wider text-[#246B5E]">
-            A collaboration by
-          </p>
-          <p className="mt-1.5 text-xs text-[#1E1B2E] font-medium">{partnerNames.join(" · ")}</p>
+          <div className="mt-5 sm:mt-6">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#246B5E]">
+              A collaboration by
+            </p>
+            <p className="mt-1 text-xs text-[#1E1B2E] font-medium leading-relaxed">
+              {partnerNames.join(" · ")}
+            </p>
+          </div>
         </div>
 
-        <FooterCol
-          title="Explore"
-          items={[
-            { to: "/program", label: "Program" },
-            { to: "/journey", label: "Journey" },
-            { to: "/resources", label: "Open Resources" },
-          ]}
-        />
-        <FooterCol
-          title="Initiative"
-          items={[
-            { to: "/about", label: "About" },
-            { to: "/contact", label: "Contact" },
-          ]}
-        />
+        {/* Explore & Initiative Links side-by-side on all screens */}
+        <div className="col-span-1 sm:col-span-1 md:col-span-4 lg:col-span-3 grid grid-cols-2 gap-4 sm:gap-6">
+          <FooterCol
+            title="Explore"
+            items={[
+              { to: "/program", label: "Program" },
+              { to: "/journey", label: "Journey" },
+              { to: "/resources", label: "Open Resources" },
+            ]}
+          />
+          <FooterCol
+            title="Initiative"
+            items={[
+              { to: "/about", label: "About" },
+              { to: "/contact", label: "Contact" },
+            ]}
+          />
+        </div>
 
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#246B5E]">Newsletter</p>
+        {/* Newsletter Subscription */}
+        <div className="col-span-1 sm:col-span-1 md:col-span-4 lg:col-span-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#246B5E]">
+            Newsletter
+          </p>
           <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
             Field notes, research updates and open resources — quarterly.
           </p>
-          <form className="mt-4 flex gap-2" onSubmit={handleSubscribe}>
+          <form
+            className="mt-4 flex flex-col sm:flex-row md:flex-col lg:flex-row gap-2 w-full max-w-md"
+            onSubmit={handleSubscribe}
+          >
             <label className="sr-only" htmlFor="nl">
               Email
             </label>
@@ -85,12 +99,12 @@ export function Footer({
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@newsroom.org"
               disabled={status === "loading"}
-              className="flex-1 rounded-full border border-border bg-white px-4 py-2 text-xs placeholder:text-muted-foreground focus:outline-none focus:border-[#59B0A0]"
+              className="min-w-0 flex-1 rounded-full border border-border bg-white px-4 py-2.5 text-xs placeholder:text-muted-foreground focus:outline-none focus:border-[#59B0A0] shadow-xs"
             />
             <button
               type="submit"
               disabled={status === "loading"}
-              className="rounded-full bg-[#4E427F] text-white px-4 py-2 text-xs font-semibold hover:bg-[#3D3366] transition-colors shadow-xs disabled:opacity-60"
+              className="inline-flex items-center justify-center rounded-full bg-[#4E427F] text-white px-5 py-2.5 text-xs font-semibold hover:bg-[#3D3366] transition-colors shadow-xs disabled:opacity-60 shrink-0"
             >
               {status === "loading" ? "..." : "Join"}
             </button>
@@ -109,7 +123,7 @@ export function Footer({
       </div>
 
       <div className="border-t border-border">
-        <div className="container-x py-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+        <div className="container-x py-5 sm:py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground text-center sm:text-left">
           <p>
             © {new Date().getFullYear()} {siteName} — Open by design.
           </p>
@@ -117,7 +131,7 @@ export function Footer({
             <span>goodai.id</span>
             <Link
               to="/admin"
-              className="text-muted-foreground hover:text-[#4E427F] underline-offset-4 hover:underline"
+              className="text-muted-foreground hover:text-[#4E427F] underline-offset-4 hover:underline font-medium"
             >
               CMS Admin
             </Link>

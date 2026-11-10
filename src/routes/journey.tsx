@@ -48,20 +48,20 @@ function JourneyPage() {
 
   return (
     <>
-      <section className="container-x pt-14 md:pt-24 pb-16">
+      <section className="container-x pt-10 sm:pt-14 md:pt-20 pb-12 sm:pb-16">
         <p className="eyebrow">The journey</p>
-        <h1 className="mt-4 font-display text-4xl sm:text-5xl md:text-6xl font-extrabold max-w-4xl leading-[1.08] text-[#1E1B2E]">
+        <h1 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold max-w-4xl leading-[1.1] text-[#1E1B2E] tracking-tight break-words">
           An <span className="text-[#1B658A]">open path</span> through {phases.length || 5} program
           phases.
         </h1>
-        <p className="mt-6 max-w-2xl text-base md:text-lg text-muted-foreground leading-relaxed">
+        <p className="mt-5 sm:mt-6 max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">
           Each phase builds on the last, documented publicly so that other newsrooms, researchers
           and communities can learn alongside us.
         </p>
       </section>
 
-      <section className="container-x pb-24 md:pb-32">
-        <ol className="relative border-l border-border pl-6 md:pl-10 space-y-10">
+      <section className="container-x pb-16 sm:pb-24 md:pb-32">
+        <ol className="relative border-l border-border pl-6 sm:pl-8 md:pl-10 space-y-8 sm:space-y-10">
           <div
             aria-hidden
             className="absolute left-0 top-0 h-full w-px bg-gradient-to-b from-[#59B0A0] via-[#52B1E0] to-[#4E427F] opacity-50"
@@ -71,13 +71,13 @@ function JourneyPage() {
             return (
               <li key={s.id} className="relative">
                 <span
-                  className="absolute -left-[34px] md:-left-[46px] top-6 grid place-items-center h-8 w-8 rounded-full border border-border bg-white shadow-xs"
+                  className="absolute -left-[38px] sm:-left-[42px] md:-left-[46px] top-6 grid place-items-center h-7 w-7 sm:h-8 sm:w-8 rounded-full border border-border bg-white shadow-xs"
                   style={{ boxShadow: `0 0 0 4px ${s.tint}20` }}
                 >
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.tint }} />
                 </span>
 
-                <article className="soft-card p-6 md:p-8">
+                <article className="soft-card p-5 sm:p-6 md:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p
                       className="text-xs font-bold uppercase tracking-wider"
@@ -88,7 +88,7 @@ function JourneyPage() {
                     <button
                       onClick={() => setOpen(open === i ? null : i)}
                       aria-expanded={open === i}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-[#4E427F] transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-[#4E427F] transition-colors py-1 px-2 rounded-lg hover:bg-muted"
                     >
                       {open === i ? "Hide details" : "Show details"}
                       <ChevronDown
@@ -96,15 +96,15 @@ function JourneyPage() {
                       />
                     </button>
                   </div>
-                  <h2 className="mt-3 font-display text-2xl md:text-3xl font-bold text-[#1E1B2E]">
+                  <h2 className="mt-3 font-display text-xl sm:text-2xl md:text-3xl font-bold text-[#1E1B2E] leading-snug">
                     {s.title}
                   </h2>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-3xl">
+                  <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-3xl font-medium">
                     {s.description}
                   </p>
 
                   {open === i && (
-                    <div className="mt-6 grid gap-4 sm:grid-cols-3 animate-fade-up">
+                    <div className="mt-6 grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 animate-fade-up">
                       {s.outputs.map((o) => (
                         <div key={o} className="rounded-2xl border border-border bg-[#FAFBFD] p-4">
                           <p className="text-[10px] font-bold uppercase tracking-wider text-[#246B5E]">

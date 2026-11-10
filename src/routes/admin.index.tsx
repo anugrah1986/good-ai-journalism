@@ -18,6 +18,13 @@ import {
   Download,
   Eye,
   Mail,
+  UserCog,
+  UserCheck,
+  UserPlus,
+  Shield,
+  Lock,
+  Menu,
+  X,
 } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import {
@@ -38,6 +45,8 @@ import {
   deleteContactSubmissionServerFn,
   deleteSubscriberServerFn,
   uploadMediaServerFn,
+  saveUserServerFn,
+  deleteUserServerFn,
 } from "@/functions/cms-fns";
 import type { ResourceCategory } from "@/db/schema";
 
@@ -65,8 +74,17 @@ type DashboardData = Awaited<ReturnType<typeof getAdminDashboardDataServerFn>>;
 type ResourceRow = DashboardData["resources"][number];
 type PhaseRow = DashboardData["phases"][number];
 type PartnerRow = DashboardData["partners"][number];
+type UserRow = DashboardData["users"][number];
 
-type TabKey = "overview" | "resources" | "journey" | "partners" | "settings" | "inbox" | "security";
+type TabKey =
+  | "overview"
+  | "resources"
+  | "journey"
+  | "partners"
+  | "settings"
+  | "inbox"
+  | "users"
+  | "security";
 
 const BRAND_TINTS = [
   { label: "Harmony Teal (#59B0A0)", value: "#59B0A0" },
@@ -110,6 +128,7 @@ function AdminDashboardPage() {
 
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
   const [toast, setToast] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   function showNotification(msg: string) {
     setToast(msg);
@@ -127,12 +146,187 @@ function AdminDashboardPage() {
   }
 
   const unreadContactsCount = data.contacts.filter((c) => c.status === "unread").length;
+  const isSuperAdmin = data.admin.role === "admin";
+
+  const navigationItems = [
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
+    {
+      id: "resources",
+      label: `Resources (${data.resources.length})`,
+      shortLabel: `Resources (${data.resources.length})`,
+      icon: BookOpen,
+    },
+    {
+      id: "journey",
+      label: `Journey (${data.phases.length})`,
+      shortLabel: `Journey (${data.phases.length})`,
+      icon: Milestone,
+    },
+    {
+      id: "partners",
+      label: `Partners (${data.partners.length})`,
+      shortLabel: `Partners (${data.partners.length})`,
+      icon: Users,
+    },
+    ...(isSuperAdmin
+      ? [{ id: "settings", label: "Pages & SEO", shortLabel: "Settings", icon: Settings }]
+      : []),
+    {
+      id: "inbox",
+      label: "Inbox & Newsletter",
+      shortLabel: "Inbox",
+      icon: Inbox,
+      badge: unreadContactsCount > 0 ? unreadContactsCount : undefined,
+    },
+    ...(isSuperAdmin
+      ? [
+          {
+            id: "users",
+            label: `Users & Roles (${data.users?.length ?? 1})`,
+            shortLabel: `Users (${data.users?.length ?? 1})`,
+            icon: UserCog,
+          },
+        ]
+      : []),
+    { id: "security", label: "Account Security", shortLabel: "Security", icon: ShieldCheck },
+  ];
 
   return (
-    <div className="min-h-dvh bg-[#F7F9FC] text-[#1E1B2E] flex flex-col lg:flex-row">
-      {/* SIDEBAR */}
-      <aside className="w-full lg:w-68 bg-white border-b lg:border-b-0 lg:border-r border-border flex flex-col justify-between shrink-0">
-        <div className="p-5">
+    <div className="min-h-dvh w-full max-w-full overflow-x-hidden bg-[#F7F9FC] text-[#1E1B2E] flex flex-col lg:flex-row">
+      {/* 1. MOBILE STICKY APP HEADER (hidden on lg) */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-border px-3.5 py-2.5 flex items-center justify-between lg:hidden w-full max-w-full">
+        <Link to="/" className="flex items-center gap-2 min-w-0">
+          <Logo size="sm" />
+          <span className="rounded-full bg-[#4E427F] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            CMS
+          </span>
+        </Link>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#1E1B2E] hover:bg-muted transition-colors shadow-2xs"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <span className="capitalize">{activeTab}</span>
+          </button>
+        </div>
+      </header>
+
+      {/* 2. MOBILE MENU DRAWER / MODAL SHEET */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex flex-col bg-white animate-fade-in overflow-y-auto">
+          <div className="p-4 border-b border-border flex items-center justify-between bg-[#FAFBFD]">
+            <div className="flex items-center gap-2">
+              <Logo size="sm" />
+              <span className="rounded-full bg-[#4E427F] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                CMS Menu
+              </span>
+            </div>
+            <button
+              onClick={() => setMobileMenuOpen(false)}
+              className="p-1.5 rounded-xl border border-border text-muted-foreground hover:text-foreground"
+              aria-label="Close Menu"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <nav className="p-4 space-y-1 flex-1">
+            {navigationItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setActiveTab(item.id as TabKey);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs font-semibold transition-all text-left ${
+                    isActive
+                      ? "bg-[#4E427F] text-white shadow-xs"
+                      : "text-[#1E1B2E] hover:bg-muted"
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge && (
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        isActive ? "bg-white text-[#4E427F]" : "bg-[#59B0A0] text-white"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="p-4 border-t border-border bg-[#FAFBFD] space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-bold text-xs text-[#1E1B2E]">{data.admin.name}</p>
+                <p className="text-muted-foreground text-[11px]">{data.admin.email}</p>
+              </div>
+              <span className="rounded-full bg-[#4E427F]/10 text-[#4E427F] px-2.5 py-0.5 text-[10px] font-bold uppercase">
+                {data.admin.role}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 pt-1">
+              <Link
+                to="/"
+                target="_blank"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-white px-3 py-2 text-xs font-semibold text-[#1E1B2E]"
+              >
+                <ExternalLink className="h-3.5 w-3.5" /> View Live Site
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-white px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+              >
+                <LogOut className="h-3.5 w-3.5" /> Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3. MOBILE QUICK HORIZONTAL TAB STRIP */}
+      <div className="lg:hidden w-full max-w-full bg-white border-b border-border overflow-x-auto scrollbar-none px-3 py-2 flex gap-1.5 shrink-0">
+        {navigationItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id as TabKey)}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-all ${
+                isActive
+                  ? "bg-[#4E427F] text-white shadow-2xs"
+                  : "bg-[#F7F9FC] text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{item.shortLabel || item.label}</span>
+              {item.badge && (
+                <span className="rounded-full bg-[#59B0A0] text-white px-1.5 py-0.2 text-[9px] font-bold">
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 4. DESKTOP PERMANENT SIDEBAR (hidden on mobile, flex on lg) */}
+      <aside className="hidden lg:flex lg:w-68 bg-white border-r border-border flex-col justify-between shrink-0 h-screen sticky top-0">
+        <div className="p-5 overflow-y-auto">
           <div className="flex items-center justify-between gap-2 pb-5 border-b border-border">
             <Link to="/" className="flex items-center gap-2">
               <Logo size="sm" />
@@ -142,35 +336,15 @@ function AdminDashboardPage() {
             </span>
           </div>
 
-          <nav
-            className="mt-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5"
-            aria-label="CMS Navigation"
-          >
-            {[
-              { id: "overview", label: "Overview", icon: LayoutDashboard },
-              {
-                id: "resources",
-                label: `Resources (${data.resources.length})`,
-                icon: BookOpen,
-              },
-              { id: "journey", label: `Journey (${data.phases.length})`, icon: Milestone },
-              { id: "partners", label: `Partners (${data.partners.length})`, icon: Users },
-              { id: "settings", label: "Pages & SEO", icon: Settings },
-              {
-                id: "inbox",
-                label: "Inbox & Newsletter",
-                icon: Inbox,
-                badge: unreadContactsCount > 0 ? unreadContactsCount : undefined,
-              },
-              { id: "security", label: "Account Security", icon: ShieldCheck },
-            ].map((item) => {
+          <nav className="mt-5 space-y-1" aria-label="CMS Navigation">
+            {navigationItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id as TabKey)}
-                  className={`flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all text-left ${
+                  className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all text-left ${
                     isActive
                       ? "bg-[#4E427F] text-white shadow-xs"
                       : "text-[#1E1B2E]/80 hover:bg-muted"
@@ -195,9 +369,20 @@ function AdminDashboardPage() {
           </nav>
         </div>
 
-        <div className="p-5 border-t border-border bg-[#FAFBFD] flex lg:flex-col justify-between items-center lg:items-stretch gap-3">
-          <div className="text-xs">
-            <p className="font-bold text-[#1E1B2E] truncate">{data.admin.name}</p>
+        <div className="p-5 border-t border-border bg-[#FAFBFD] space-y-3 shrink-0">
+          <div className="text-xs min-w-0">
+            <div className="flex items-center gap-1.5">
+              <p className="font-bold text-[#1E1B2E] truncate">{data.admin.name}</p>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                  data.admin.role === "admin"
+                    ? "bg-[#4E427F]/10 text-[#4E427F]"
+                    : "bg-[#59B0A0]/15 text-[#246B5E]"
+                }`}
+              >
+                {data.admin.role}
+              </span>
+            </div>
             <p className="text-muted-foreground text-[11px] truncate">{data.admin.email}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -219,8 +404,8 @@ function AdminDashboardPage() {
         </div>
       </aside>
 
-      {/* MAIN CONTENT */}
-      <main className="flex-1 p-5 md:p-8 lg:p-10 max-w-6xl">
+      {/* 5. MAIN CONTENT */}
+      <main className="flex-1 p-3.5 xs:p-4 sm:p-6 md:p-8 lg:p-10 max-w-6xl w-full max-w-full min-w-0 overflow-x-hidden">
         {toast && (
           <div
             role="status"
@@ -248,6 +433,14 @@ function AdminDashboardPage() {
           <InboxManagerSection
             contacts={data.contacts}
             subscribers={data.subscribers}
+            onRefresh={refreshData}
+          />
+        )}
+        {activeTab === "users" && (
+          <UsersManagerSection
+            users={data.users || []}
+            currentAdminId={data.admin.id}
+            currentAdminRole={data.admin.role}
             onRefresh={refreshData}
           />
         )}
@@ -284,7 +477,7 @@ function OverviewSection({
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {[
           {
             label: "Open Resources (OER)",
@@ -314,38 +507,45 @@ function OverviewSection({
             tab: "inbox" as TabKey,
             color: "#246B5E",
           },
+          {
+            label: "Users & Roles",
+            value: data.users?.length ?? 1,
+            sub: `${data.users?.filter((u) => u.role === "admin").length ?? 1} admin, ${(data.users?.length ?? 1) - (data.users?.filter((u) => u.role === "admin").length ?? 1)} editor`,
+            tab: "users" as TabKey,
+            color: "#4E427F",
+          },
         ].map((stat) => (
           <button
             key={stat.label}
             onClick={() => onNavigateTab(stat.tab)}
-            className="soft-card soft-card-hover p-5 text-left"
+            className="soft-card soft-card-hover p-4 sm:p-5 text-left w-full overflow-hidden"
           >
-            <p className="text-xs font-semibold text-muted-foreground">{stat.label}</p>
-            <p className="mt-2 font-display text-3xl font-extrabold" style={{ color: stat.color }}>
+            <p className="text-xs font-semibold text-muted-foreground truncate">{stat.label}</p>
+            <p className="mt-1.5 font-display text-2xl sm:text-3xl font-extrabold" style={{ color: stat.color }}>
               {stat.value}
             </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">{stat.sub} →</p>
+            <p className="mt-1 text-[11px] text-muted-foreground truncate">{stat.sub} →</p>
           </button>
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="soft-card p-6 bg-white">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-lg font-bold">Recent Open Resources</h2>
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+        <div className="soft-card p-4 sm:p-6 bg-white overflow-hidden">
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <h2 className="font-display text-base sm:text-lg font-bold truncate">Recent Open Resources</h2>
             <button
               onClick={() => onNavigateTab("resources")}
-              className="text-xs font-semibold text-[#4E427F] hover:underline"
+              className="text-xs font-semibold text-[#4E427F] hover:underline shrink-0"
             >
               Manage all →
             </button>
           </div>
           <div className="divide-y divide-border">
             {data.resources.slice(0, 5).map((r) => (
-              <div key={r.id} className="py-3 flex items-center justify-between gap-3">
-                <div className="min-w-0">
+              <div key={r.id} className="py-2.5 sm:py-3 flex items-center justify-between gap-2.5">
+                <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-[#1E1B2E] truncate">{r.title}</p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[11px] text-muted-foreground truncate">
                     {r.category} · {r.fileType} · {r.publishedDateLabel}
                   </p>
                 </div>
@@ -362,35 +562,35 @@ function OverviewSection({
           </div>
         </div>
 
-        <div className="soft-card p-6 bg-white">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-lg font-bold">Recent Contact Messages</h2>
+        <div className="soft-card p-4 sm:p-6 bg-white overflow-hidden">
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <h2 className="font-display text-base sm:text-lg font-bold truncate">Recent Contact Messages</h2>
             <button
               onClick={() => onNavigateTab("inbox")}
-              className="text-xs font-semibold text-[#4E427F] hover:underline"
+              className="text-xs font-semibold text-[#4E427F] hover:underline shrink-0"
             >
               Open inbox →
             </button>
           </div>
           {data.contacts.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-8 text-center">
+            <p className="text-xs text-muted-foreground py-6 text-center">
               Belum ada pesan masuk dari halaman Contact.
             </p>
           ) : (
             <div className="divide-y divide-border">
               {data.contacts.slice(0, 5).map((c) => (
-                <div key={c.id} className="py-3 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#1E1B2E]">
+                <div key={c.id} className="py-2.5 sm:py-3 flex items-start justify-between gap-2.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-[#1E1B2E] truncate">
                       {c.name}{" "}
                       <span className="font-normal text-muted-foreground">({c.email})</span>
                     </p>
-                    <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                    <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5 break-words">
                       {c.message}
                     </p>
                   </div>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                       c.status === "unread"
                         ? "bg-[#59B0A0]/20 text-[#246B5E]"
                         : "bg-muted text-muted-foreground"
@@ -579,13 +779,13 @@ function ResourcesManagerSection({
               </select>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div>
                 <label className="block text-xs font-semibold mb-1">Format</label>
                 <input
                   value={editing.fileType || "PDF"}
                   onChange={(e) => setEditing({ ...editing, fileType: e.target.value })}
-                  className="w-full rounded-xl border border-border px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
                 />
               </div>
               <div>
@@ -593,7 +793,7 @@ function ResourcesManagerSection({
                 <input
                   value={editing.language || "EN / ID"}
                   onChange={(e) => setEditing({ ...editing, language: e.target.value })}
-                  className="w-full rounded-xl border border-border px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
                 />
               </div>
               <div>
@@ -602,7 +802,7 @@ function ResourcesManagerSection({
                   value={editing.publishedDateLabel || ""}
                   onChange={(e) => setEditing({ ...editing, publishedDateLabel: e.target.value })}
                   placeholder="Mar 2026"
-                  className="w-full rounded-xl border border-border px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
                 />
               </div>
             </div>
@@ -763,7 +963,79 @@ function ResourcesManagerSection({
         </form>
       )}
 
-      <div className="soft-card bg-white overflow-hidden">
+      {/* 1. Mobile Cards List */}
+      <div className="space-y-3 sm:hidden">
+        {resources.map((r) => (
+          <div key={r.id} className="soft-card p-4 bg-white space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold">
+                    {r.category}
+                  </span>
+                  <span className="rounded-full bg-muted/60 text-muted-foreground px-2 py-0.5 text-[10px] font-semibold">
+                    {r.fileType}
+                  </span>
+                  {r.isPublished ? (
+                    <span className="rounded-full bg-[#59B0A0]/20 text-[#246B5E] px-2 py-0.5 text-[10px] font-bold">
+                      Published
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-muted text-muted-foreground px-2 py-0.5 text-[10px] font-bold">
+                      Draft
+                    </span>
+                  )}
+                  {r.isFeatured && (
+                    <span className="rounded-full bg-[#4E427F]/15 text-[#4E427F] px-2 py-0.5 text-[10px] font-bold">
+                      Featured
+                    </span>
+                  )}
+                </div>
+                <h3 className="mt-2 font-display text-xs font-bold text-[#1E1B2E] line-clamp-2">
+                  {r.title}
+                </h3>
+                <p className="mt-0.5 text-[11px] font-mono text-muted-foreground truncate">
+                  /resources/{r.slug}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-border text-[11px] text-muted-foreground">
+              <span>
+                {r.publishedDateLabel} · #{r.sortOrder}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <Link
+                  to="/resources/$slug"
+                  params={{ slug: r.slug }}
+                  target="_blank"
+                  className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground"
+                  title="Preview"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                </Link>
+                <button
+                  onClick={() => setEditing(r)}
+                  className="p-1.5 rounded-lg border border-border text-[#4E427F] hover:bg-muted"
+                  title="Edit"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  onClick={() => handleDelete(r.id, r.title)}
+                  className="p-1.5 rounded-lg border border-border text-destructive hover:bg-destructive/10"
+                  title="Delete"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* 2. Desktop Table */}
+      <div className="hidden sm:block soft-card bg-white overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
@@ -1252,7 +1524,7 @@ function PartnersManagerSection({
                 className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
               />
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label className="block text-xs font-semibold mb-1">Tint</label>
                 <select
@@ -1772,42 +2044,75 @@ function InboxManagerSection({
           )}
         </div>
 
-        <div className="soft-card bg-white overflow-hidden">
+        {/* 1. Mobile Subscribers Cards */}
+        <div className="space-y-2.5 sm:hidden">
+          {subscribers.map((s) => (
+            <div
+              key={s.id}
+              className="soft-card p-3.5 bg-white flex items-center justify-between gap-2"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-xs text-[#1E1B2E] truncate">{s.email}</p>
+                <p className="text-[10px] text-muted-foreground">
+                  {s.createdAt
+                    ? new Date(s.createdAt).toLocaleDateString("id-ID", {
+                        dateStyle: "medium",
+                      })
+                    : "-"}
+                </p>
+              </div>
+              <button
+                onClick={async () => {
+                  await deleteSubscriberServerFn({ data: { id: s.id } });
+                  await onRefresh("Subscriber dihapus.");
+                }}
+                className="shrink-0 text-destructive text-xs hover:underline font-semibold p-1"
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {/* 2. Desktop Subscribers Table */}
+        <div className="hidden sm:block soft-card bg-white overflow-hidden">
           {subscribers.length === 0 ? (
             <p className="p-8 text-center text-xs text-muted-foreground">
               Belum ada pendaftar newsletter.
             </p>
           ) : (
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-border bg-[#FAFBFD] text-muted-foreground">
-                  <th className="py-3 px-4 font-semibold">Email</th>
-                  <th className="py-3 px-4 font-semibold">Subscribed At</th>
-                  <th className="py-3 px-4 font-semibold text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {subscribers.map((s) => (
-                  <tr key={s.id}>
-                    <td className="py-3 px-4 font-medium">{s.email}</td>
-                    <td className="py-3 px-4 text-muted-foreground">
-                      {s.createdAt ? new Date(s.createdAt).toLocaleDateString() : "-"}
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        onClick={async () => {
-                          await deleteSubscriberServerFn({ data: { id: s.id } });
-                          await onRefresh("Subscriber dihapus.");
-                        }}
-                        className="text-destructive hover:underline font-semibold"
-                      >
-                        Remove
-                      </button>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-border bg-[#FAFBFD] text-muted-foreground">
+                    <th className="py-3 px-4 font-semibold">Email</th>
+                    <th className="py-3 px-4 font-semibold">Subscribed At</th>
+                    <th className="py-3 px-4 font-semibold text-right">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {subscribers.map((s) => (
+                    <tr key={s.id}>
+                      <td className="py-3 px-4 font-medium">{s.email}</td>
+                      <td className="py-3 px-4 text-muted-foreground">
+                        {s.createdAt ? new Date(s.createdAt).toLocaleDateString() : "-"}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          onClick={async () => {
+                            await deleteSubscriberServerFn({ data: { id: s.id } });
+                            await onRefresh("Subscriber dihapus.");
+                          }}
+                          className="text-destructive hover:underline font-semibold"
+                        >
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>
@@ -1906,6 +2211,445 @@ function SecurityManagerSection({
           {saving ? "Updating..." : "Update Password"}
         </button>
       </form>
+    </div>
+  );
+}
+
+// ============================================================================
+// 8. USERS & ROLES MANAGER SECTION
+// ============================================================================
+function UsersManagerSection({
+  users,
+  currentAdminId,
+  currentAdminRole,
+  onRefresh,
+}: {
+  users: UserRow[];
+  currentAdminId: number;
+  currentAdminRole: string;
+  onRefresh: (msg?: string) => Promise<void>;
+}) {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<UserRow | null>(null);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<"admin" | "editor">("editor");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+
+  function openCreateModal() {
+    setEditingUser(null);
+    setName("");
+    setEmail("");
+    setPassword("");
+    setRole("editor");
+    setError(null);
+    setModalOpen(true);
+  }
+
+  function openEditModal(u: UserRow) {
+    setEditingUser(u);
+    setName(u.name);
+    setEmail(u.email);
+    setPassword("");
+    setRole(u.role === "admin" ? "admin" : "editor");
+    setError(null);
+    setModalOpen(true);
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSaving(true);
+    try {
+      await saveUserServerFn({
+        data: {
+          id: editingUser?.id,
+          name,
+          email,
+          password: password.trim() ? password.trim() : undefined,
+          role,
+        },
+      });
+      setModalOpen(false);
+      await onRefresh(
+        editingUser ? "Pengguna berhasil diperbarui." : "Pengguna baru berhasil ditambahkan.",
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menyimpan data pengguna.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete(u: UserRow) {
+    if (u.id === currentAdminId) {
+      alert("Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif.");
+      return;
+    }
+    if (!confirm(`Apakah Anda yakin ingin menghapus pengguna "${u.name}" (${u.email})?`)) {
+      return;
+    }
+    setDeletingId(u.id);
+    try {
+      await deleteUserServerFn({ data: { id: u.id } });
+      await onRefresh("Pengguna berhasil dihapus.");
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Gagal menghapus pengguna.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  const adminCount = users.filter((u) => u.role === "admin").length;
+  const editorCount = users.filter((u) => u.role === "editor").length;
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="eyebrow">Access Control & Team</p>
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-[#1E1B2E]">
+            Users & Roles
+          </h1>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Kelola akun administrator dan editor untuk berkolaborasi mengelola konten jurnalistik.
+          </p>
+        </div>
+        <button
+          onClick={openCreateModal}
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#4E427F] text-white px-5 py-2.5 text-xs font-semibold hover:bg-[#3D3366] transition-colors shadow-xs w-full sm:w-auto"
+        >
+          <Plus className="h-4 w-4" /> Tambah User Baru
+        </button>
+      </div>
+
+      {/* Role Summary Badges */}
+      <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
+        <div className="soft-card p-4 flex items-center gap-3 bg-white">
+          <div className="h-10 w-10 rounded-xl bg-[#4E427F]/10 flex items-center justify-center text-[#4E427F]">
+            <Shield className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-[#1E1B2E]">Administrator ({adminCount})</p>
+            <p className="text-[11px] text-muted-foreground">
+              Akses penuh ke seluruh konfigurasi, CMS, dan user
+            </p>
+          </div>
+        </div>
+        <div className="soft-card p-4 flex items-center gap-3 bg-white">
+          <div className="h-10 w-10 rounded-xl bg-[#59B0A0]/10 flex items-center justify-center text-[#246B5E]">
+            <UserCheck className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-[#1E1B2E]">Editor Konten ({editorCount})</p>
+            <p className="text-[11px] text-muted-foreground">
+              Akses menulis & mengelola materi Open Resources & Journey
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Users List - Responsive Card view on Mobile & Table on sm+ */}
+      {/* 1. Mobile Cards */}
+      <div className="space-y-3 sm:hidden">
+        {users.map((u) => {
+          const isCurrent = u.id === currentAdminId;
+          const isAdmin = u.role === "admin";
+          return (
+            <div key={u.id} className="soft-card p-4 bg-white space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className={`h-9 w-9 rounded-full flex items-center justify-center font-bold text-xs uppercase shrink-0 ${
+                      isAdmin ? "bg-[#4E427F] text-white" : "bg-[#59B0A0] text-white"
+                    }`}
+                  >
+                    {u.name.slice(0, 2)}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-xs text-[#1E1B2E] truncate flex items-center gap-1.5">
+                      {u.name}
+                      {isCurrent && (
+                        <span className="text-[10px] text-muted-foreground font-normal">(Anda)</span>
+                      )}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground truncate">{u.email}</p>
+                  </div>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                    isAdmin
+                      ? "bg-[#4E427F]/10 text-[#4E427F]"
+                      : "bg-[#59B0A0]/15 text-[#246B5E]"
+                  }`}
+                >
+                  {isAdmin ? <Shield className="h-3 w-3" /> : <UserCheck className="h-3 w-3" />}
+                  {u.role}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-border text-[11px] text-muted-foreground">
+                <span>
+                  Didaftarkan:{" "}
+                  {u.createdAt ? new Date(u.createdAt).toLocaleDateString("id-ID") : "-"}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => openEditModal(u)}
+                    className="p-1.5 rounded-lg border border-border text-[#1E1B2E] hover:bg-muted"
+                    title="Edit user"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(u)}
+                    disabled={isCurrent || deletingId === u.id}
+                    className="p-1.5 rounded-lg border border-border text-destructive hover:bg-destructive/10 disabled:opacity-40"
+                    title={isCurrent ? "Tidak dapat menghapus akun sendiri" : "Hapus user"}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* 2. Desktop Table */}
+      <div className="hidden sm:block soft-card bg-white overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#FAFBFD] text-muted-foreground border-b border-border">
+              <tr>
+                <th className="py-3 px-4 font-semibold">User</th>
+                <th className="py-3 px-4 font-semibold">Email</th>
+                <th className="py-3 px-4 font-semibold">Role</th>
+                <th className="py-3 px-4 font-semibold">Dibuat Pada</th>
+                <th className="py-3 px-4 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {users.map((u) => {
+                const isCurrent = u.id === currentAdminId;
+                const isAdmin = u.role === "admin";
+                return (
+                  <tr key={u.id} className="hover:bg-[#FAFBFD]/80">
+                    <td className="py-3.5 px-4 font-bold text-[#1E1B2E]">
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          className={`h-8 w-8 rounded-full flex items-center justify-center font-bold text-[11px] uppercase ${
+                            isAdmin ? "bg-[#4E427F] text-white" : "bg-[#59B0A0] text-white"
+                          }`}
+                        >
+                          {u.name.slice(0, 2)}
+                        </div>
+                        <div>
+                          <span>{u.name}</span>
+                          {isCurrent && (
+                            <span className="ml-1.5 rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground font-normal">
+                              Akun Anda
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 text-muted-foreground">{u.email}</td>
+                    <td className="py-3.5 px-4">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          isAdmin
+                            ? "bg-[#4E427F]/10 text-[#4E427F]"
+                            : "bg-[#59B0A0]/15 text-[#246B5E]"
+                        }`}
+                      >
+                        {isAdmin ? <Shield className="h-3 w-3" /> : <UserCheck className="h-3 w-3" />}
+                        {u.role}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 text-muted-foreground">
+                      {u.createdAt
+                        ? new Date(u.createdAt).toLocaleDateString("id-ID", {
+                            dateStyle: "medium",
+                          })
+                        : "-"}
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => openEditModal(u)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-[11px] font-semibold text-[#1E1B2E] hover:bg-muted transition-colors"
+                        >
+                          <Pencil className="h-3 w-3" /> Edit
+                        </button>
+                        <button
+                          onClick={() => handleDelete(u)}
+                          disabled={isCurrent || deletingId === u.id}
+                          className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-[11px] font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-40 transition-colors"
+                          title={isCurrent ? "Tidak dapat menghapus akun sendiri" : "Hapus user"}
+                        >
+                          <Trash2 className="h-3 w-3" /> Hapus
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Modal Dialog for Add / Edit User */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+          <div className="soft-card w-full max-w-md bg-white p-6 shadow-2xl rounded-2xl animate-fade-up max-h-[90dvh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <h2 className="font-display text-lg font-bold text-[#1E1B2E]">
+                {editingUser ? "Edit Pengguna" : "Tambah Pengguna Baru"}
+              </h2>
+              <button
+                onClick={() => setModalOpen(false)}
+                className="text-muted-foreground hover:text-[#1E1B2E] text-xs font-semibold px-2 py-1 rounded-md"
+              >
+                Tutup
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#1E1B2E] mb-1">
+                  Nama Lengkap *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Misal: Budi Santoso"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full rounded-xl border border-border px-3.5 py-2.5 text-xs text-[#1E1B2E] focus:outline-none focus:border-[#4E427F]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#1E1B2E] mb-1">
+                  Alamat Email *
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="nama@media.id"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full rounded-xl border border-border px-3.5 py-2.5 text-xs text-[#1E1B2E] focus:outline-none focus:border-[#4E427F]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#1E1B2E] mb-1">
+                  {editingUser ? "Password Baru (Opsional)" : "Password Awal *"}
+                </label>
+                <input
+                  type="password"
+                  required={!editingUser}
+                  minLength={6}
+                  placeholder={
+                    editingUser
+                      ? "Kosongkan bila tidak diubah (min. 6 karakter)"
+                      : "Minimal 6 karakter"
+                  }
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-xl border border-border px-3.5 py-2.5 text-xs text-[#1E1B2E] focus:outline-none focus:border-[#4E427F]"
+                />
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {editingUser
+                    ? "Isi hanya jika ingin mereset password akun ini."
+                    : "Password untuk login pertama kali."}
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#1E1B2E] mb-1">
+                  Peran (Role) *
+                </label>
+                <div className="grid grid-cols-2 gap-2 mt-1">
+                  <label
+                    className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer transition-all ${
+                      role === "editor"
+                        ? "border-[#59B0A0] bg-[#59B0A0]/10 font-bold text-[#246B5E]"
+                        : "border-border text-muted-foreground"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="role"
+                      value="editor"
+                      checked={role === "editor"}
+                      onChange={() => setRole("editor")}
+                      className="sr-only"
+                    />
+                    <UserCheck className="h-4 w-4 shrink-0" />
+                    <div>
+                      <p className="text-xs">Editor</p>
+                      <p className="text-[10px] font-normal opacity-80">Kelola konten</p>
+                    </div>
+                  </label>
+
+                  <label
+                    className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer transition-all ${
+                      role === "admin"
+                        ? "border-[#4E427F] bg-[#4E427F]/10 font-bold text-[#4E427F]"
+                        : "border-border text-muted-foreground"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="role"
+                      value="admin"
+                      checked={role === "admin"}
+                      onChange={() => setRole("admin")}
+                      className="sr-only"
+                    />
+                    <Shield className="h-4 w-4 shrink-0" />
+                    <div>
+                      <p className="text-xs">Admin</p>
+                      <p className="text-[10px] font-normal opacity-80">Akses penuh</p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              {error && (
+                <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs font-semibold text-destructive">
+                  {error}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="rounded-full border border-border px-4 py-2 text-xs font-semibold text-[#1E1B2E] hover:bg-muted"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="rounded-full bg-[#4E427F] text-white px-5 py-2 text-xs font-semibold hover:bg-[#3D3366] disabled:opacity-60"
+                >
+                  {saving ? "Menyimpan..." : editingUser ? "Simpan Perubahan" : "Buat Pengguna"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

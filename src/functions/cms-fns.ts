@@ -27,6 +27,8 @@ import {
   handleDeleteContactSubmission,
   handleDeleteSubscriber,
   handleUploadMedia,
+  handleSaveUser,
+  handleDeleteUser,
 } from "./cms.server";
 
 export interface AdminUser {
@@ -236,4 +238,24 @@ export const uploadMediaServerFn = createServerFn({ method: "POST" })
   .validator((data: { fileName: string; mimeType: string; base64Data: string }) => data)
   .handler(async ({ data }) => {
     return await handleUploadMedia(data);
+  });
+
+export const saveUserServerFn = createServerFn({ method: "POST" })
+  .validator(
+    (data: {
+      id?: number;
+      name: string;
+      email: string;
+      password?: string;
+      role: "admin" | "editor";
+    }) => data,
+  )
+  .handler(async ({ data }) => {
+    return await handleSaveUser(data);
+  });
+
+export const deleteUserServerFn = createServerFn({ method: "POST" })
+  .validator((data: { id: number }) => data)
+  .handler(async ({ data }) => {
+    return await handleDeleteUser(data);
   });

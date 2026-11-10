@@ -4,35 +4,39 @@ import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
 
 function resolveDatabaseUrl(): string {
-  // 1. Load .env from disk if DATABASE_URL is not already in process.env
-  if (!process.env.DATABASE_URL) {
-    const candidates = [path.resolve(process.cwd(), ".env"), "/var/www/good-ai-journalism/.env"];
-    for (const envPath of candidates) {
-      if (fs.existsSync(envPath)) {
-        try {
-          const content = fs.readFileSync(envPath, "utf8");
-          for (const line of content.split(/\r?\n/)) {
-            const trimmed = line.trim();
-            if (!trimmed || trimmed.startsWith("#")) continue;
-            const eqIdx = trimmed.indexOf("=");
-            if (eqIdx === -1) continue;
-            const key = trimmed.slice(0, eqIdx).trim();
-            let val = trimmed.slice(eqIdx + 1).trim();
-            if (
-              (val.startsWith('"') && val.endsWith('"')) ||
-              (val.startsWith("'") && val.endsWith("'"))
-            ) {
-              val = val.slice(1, -1);
-            }
-            if (!process.env[key]) {
-              process.env[key] = val;
-            }
+  // 1. Always load .env from disk to catch updates
+  const candidates = [
+    path.resolve(process.cwd(), ".env"),
+    path.resolve(process.cwd(), "..", ".env"),
+    "d:\\Intern\\good-ai-journalism\\.env",
+    "/var/www/good-ai-journalism/.env",
+  ];
+
+  for (const envPath of candidates) {
+    if (fs.existsSync(envPath)) {
+      try {
+        const content = fs.readFileSync(envPath, "utf8");
+        for (const line of content.split(/\r?\n/)) {
+          const trimmed = line.trim();
+          if (!trimmed || trimmed.startsWith("#")) continue;
+          const eqIdx = trimmed.indexOf("=");
+          if (eqIdx === -1) continue;
+          const key = trimmed.slice(0, eqIdx).trim();
+          let val = trimmed.slice(eqIdx + 1).trim();
+          if (
+            (val.startsWith('"') && val.endsWith('"')) ||
+            (val.startsWith("'") && val.endsWith("'"))
+          ) {
+            val = val.slice(1, -1);
           }
-        } catch {
-          // ignore read error
+          if (val) {
+            process.env[key] = val;
+          }
         }
-        break;
+      } catch {
+        // ignore read error
       }
+      break;
     }
   }
 
@@ -61,6 +65,16 @@ const connectionUrl = resolveDatabaseUrl();
 
 declare global {
   var __mysqlPool: mysql.Pool | undefined;
+  var __mysqlPoolUri: string | undefined;
+}
+
+if (globalThis.__mysqlPool && globalThis.__mysqlPoolUri !== connectionUrl) {
+  try {
+    globalThis.__mysqlPool.end().catch(() => {});
+  } catch {
+    // ignore pool close error
+  }
+  globalThis.__mysqlPool = undefined;
 }
 
 const pool =
@@ -76,9 +90,8 @@ const pool =
     keepAliveInitialDelay: 0,
   });
 
-if (process.env.NODE_ENV !== "production") {
-  globalThis.__mysqlPool = pool;
-}
+globalThis.__mysqlPool = pool;
+globalThis.__mysqlPoolUri = connectionUrl;
 
 export const db = drizzle(pool);
 export { pool };

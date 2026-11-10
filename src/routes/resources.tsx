@@ -71,17 +71,17 @@ function ResourcesPage() {
 
   return (
     <>
-      <section className="container-x pt-14 md:pt-24 pb-10">
+      <section className="container-x pt-10 sm:pt-14 md:pt-20 pb-8 sm:pb-10">
         <p className="eyebrow">Open Resources</p>
-        <h1 className="mt-4 font-display text-4xl sm:text-5xl md:text-6xl font-extrabold max-w-4xl leading-[1.08] text-[#1E1B2E]">
+        <h1 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold max-w-4xl leading-[1.1] text-[#1E1B2E] tracking-tight break-words">
           A living <span className="text-[#4E427F]">knowledge library</span>, openly shared.
         </h1>
-        <p className="mt-6 max-w-2xl text-base md:text-lg text-muted-foreground leading-relaxed">
+        <p className="mt-5 sm:mt-6 max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">
           Research, learning materials, tools and documentation from AI for Good Journalism
           initiative — free to read, reuse and adapt.
         </p>
 
-        <div className="mt-10 flex flex-col md:flex-row md:items-center gap-4">
+        <div className="mt-8 sm:mt-10 flex flex-col md:flex-row md:items-center gap-3 sm:gap-4">
           <div className="relative flex-1 max-w-xl">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <label htmlFor="search" className="sr-only">
@@ -116,9 +116,9 @@ function ResourcesPage() {
 
       {/* Featured */}
       {featured.length > 0 && (
-        <section className="container-x pb-16">
+        <section className="container-x pb-12 sm:pb-16">
           <p className="eyebrow mb-4">Featured</p>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5 grid-cols-1 md:grid-cols-2">
             {featured.map((r) => (
               <ResourceCard key={r.id} r={r} large />
             ))}
@@ -126,17 +126,17 @@ function ResourcesPage() {
         </section>
       )}
 
-      <section className="container-x pb-24 md:pb-32">
+      <section className="container-x pb-16 sm:pb-24 md:pb-32">
         <p className="eyebrow mb-4">All resources ({filtered.length})</p>
         {filtered.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-border p-16 text-center">
-            <p className="font-display text-2xl font-bold text-[#1E1B2E]">Nothing quite matches.</p>
-            <p className="mt-2 text-xs text-muted-foreground">
+          <div className="rounded-3xl border border-dashed border-border p-10 sm:p-16 text-center">
+            <p className="font-display text-xl sm:text-2xl font-bold text-[#1E1B2E]">Nothing quite matches.</p>
+            <p className="mt-2 text-xs sm:text-sm text-muted-foreground">
               Try a different keyword or category.
             </p>
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((r) => (
               <ResourceCard key={r.id} r={r} />
             ))}
@@ -191,11 +191,11 @@ function ResourceCard({ r, large }: { r: LoadedResource; large?: boolean }) {
           </Link>
         </h3>
         <p className="mt-2 text-xs text-muted-foreground flex-1 leading-relaxed">{r.description}</p>
-        <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-xs text-muted-foreground gap-2">
-          <span className="font-medium">
+        <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between border-t border-border pt-4 text-xs text-muted-foreground gap-3">
+          <span className="font-medium truncate">
             {r.language} · {r.publishedDateLabel}
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/resources/$slug"
               params={{ slug: r.slug }}

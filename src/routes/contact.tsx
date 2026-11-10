@@ -75,25 +75,25 @@ function ContactPage() {
 
   return (
     <>
-      <section className="container-x pt-14 md:pt-24 pb-12">
+      <section className="container-x pt-10 sm:pt-14 md:pt-20 pb-10 sm:pb-12">
         <p className="eyebrow">Contact</p>
-        <h1 className="mt-4 font-display text-4xl sm:text-5xl md:text-6xl font-extrabold max-w-4xl leading-[1.08] text-[#1E1B2E]">
+        <h1 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold max-w-4xl leading-[1.1] text-[#1E1B2E] tracking-tight break-words">
           Join the <span className="text-[#1B658A]">conversation</span>.
         </h1>
-        <p className="mt-6 max-w-2xl text-base md:text-lg text-muted-foreground leading-relaxed">
+        <p className="mt-5 sm:mt-6 max-w-2xl text-base sm:text-lg text-muted-foreground leading-relaxed">
           {settings.siteName} is an open initiative. Choose the pathway that fits — or simply write
           to us.
         </p>
       </section>
 
-      <section className="container-x pb-16">
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <section className="container-x pb-12 sm:pb-16">
+        <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
           {settings.contactPathways.map((p) => {
             const iconColor = getAccessibleTextColor(p.tint);
             return (
               <article
                 key={p.title}
-                className="soft-card soft-card-hover p-6 relative overflow-hidden"
+                className="soft-card soft-card-hover p-5 sm:p-6 relative overflow-hidden"
               >
                 <div
                   className="absolute -top-16 -right-16 h-40 w-40 rounded-full opacity-20"
@@ -106,7 +106,7 @@ function ContactPage() {
                   >
                     <DynamicIcon name={p.icon} className="h-5 w-5" />
                   </span>
-                  <h2 className="mt-5 font-display text-xl font-bold text-[#1E1B2E]">{p.title}</h2>
+                  <h2 className="mt-4 sm:mt-5 font-display text-lg sm:text-xl font-bold text-[#1E1B2E]">{p.title}</h2>
                   <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
                     {p.description}
                   </p>
@@ -117,15 +117,15 @@ function ContactPage() {
         </div>
       </section>
 
-      <section className="container-x pb-24 md:pb-32">
-        <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] items-start">
-          <div className="soft-card p-8 md:p-10">
+      <section className="container-x pb-16 sm:pb-24 md:pb-32">
+        <div className="grid gap-8 sm:gap-10 lg:grid-cols-[1.2fr_1fr] items-start">
+          <div className="soft-card p-4 sm:p-8 md:p-10">
             <p className="eyebrow">Write to us</p>
-            <h2 className="mt-2 font-display text-2xl md:text-3xl font-bold text-[#1E1B2E]">
+            <h2 className="mt-2 font-display text-xl sm:text-2xl md:text-3xl font-bold text-[#1E1B2E]">
               Tell us what you're thinking about.
             </h2>
             {sent ? (
-              <div className="mt-8 rounded-2xl border border-[#59B0A0]/40 bg-[#59B0A0]/10 p-6">
+              <div className="mt-6 sm:mt-8 rounded-2xl border border-[#59B0A0]/40 bg-[#59B0A0]/10 p-6">
                 <p className="font-display text-2xl font-bold text-[#4E427F]">Thank you.</p>
                 <p className="mt-2 text-sm text-muted-foreground">
                   We've received your note and saved it to our team inbox. We will reply soon.
@@ -146,7 +146,7 @@ function ContactPage() {
                 </button>
               </div>
             ) : (
-              <form className="mt-8 grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
+              <form className="mt-6 sm:mt-8 grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
                 <Field id="name" label="Name" value={name} onChange={setName} required />
                 <Field
                   id="org"
@@ -181,14 +181,14 @@ function ContactPage() {
                     {error}
                   </p>
                 )}
-                <div className="sm:col-span-2 flex items-center justify-between gap-4 flex-wrap pt-2">
+                <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
                   <p className="text-xs text-muted-foreground">
                     By writing to us, you agree to be contacted about your inquiry.
                   </p>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="rounded-full bg-[#4E427F] text-white px-6 py-3 text-xs font-semibold hover:bg-[#3D3366] transition-colors shadow-xs disabled:opacity-60"
+                    className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-[#4E427F] text-white px-6 py-3 text-xs font-semibold hover:bg-[#3D3366] transition-colors shadow-xs disabled:opacity-60 shrink-0"
                   >
                     {submitting ? "Sending..." : "Send message"}
                   </button>

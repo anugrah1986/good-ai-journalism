@@ -7,6 +7,7 @@ import {
   useRouterState,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -38,11 +39,11 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportLovableError(error as Error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -191,7 +192,9 @@ function RootComponent() {
   if (isAdminRoute) {
     return (
       <QueryClientProvider client={queryClient}>
-        <Outlet />
+        <div className="w-full max-w-full overflow-x-clip min-h-dvh">
+          <Outlet />
+        </div>
       </QueryClientProvider>
     );
   }
@@ -205,7 +208,7 @@ function RootComponent() {
         Skip to content
       </a>
       <Nav />
-      <main id="main">
+      <main id="main" className="min-h-[calc(100dvh-160px)] w-full overflow-x-clip">
         <Outlet />
       </main>
       <Footer

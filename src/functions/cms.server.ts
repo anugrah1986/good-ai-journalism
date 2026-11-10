@@ -158,9 +158,10 @@ export async function handleAdminLogin(data: { email: string; password: string }
     };
   } catch (err) {
     console.error("Database error during handleAdminLogin:", err);
+    const detail = err instanceof Error ? err.message : String(err);
     return {
       ok: false as const,
-      error: "Koneksi database MySQL gagal di server (periksa DATABASE_URL pada file .env).",
+      error: `Koneksi database MySQL gagal: ${detail}. Silakan restart terminal 'npm run dev' jika baru saja memperbarui file .env.`,
     };
   }
 }
@@ -398,15 +399,32 @@ export async function handleSubscribeNewsletter(data: { email: string }) {
 export async function handleGetAdminDashboardData() {
   const admin = await requireAdmin();
 
-  const [settingsRows, phaseRows, resourceRows, partnerRows, contactRows, subscriberRows] =
-    await Promise.all([
-      db.select().from(siteSettings).where(eq(siteSettings.id, 1)).limit(1),
-      db.select().from(journeyPhases).orderBy(asc(journeyPhases.sortOrder), asc(journeyPhases.id)),
-      db.select().from(resources).orderBy(asc(resources.sortOrder), desc(resources.id)),
-      db.select().from(partners).orderBy(asc(partners.sortOrder), asc(partners.id)),
-      db.select().from(contactSubmissions).orderBy(desc(contactSubmissions.createdAt)),
-      db.select().from(newsletterSubscribers).orderBy(desc(newsletterSubscribers.createdAt)),
-    ]);
+  const [
+    settingsRows,
+    phaseRows,
+    resourceRows,
+    partnerRows,
+    contactRows,
+    subscriberRows,
+    userRows,
+  ] = await Promise.all([
+    db.select().from(siteSettings).where(eq(siteSettings.id, 1)).limit(1),
+    db.select().from(journeyPhases).orderBy(asc(journeyPhases.sortOrder), asc(journeyPhases.id)),
+    db.select().from(resources).orderBy(asc(resources.sortOrder), desc(resources.id)),
+    db.select().from(partners).orderBy(asc(partners.sortOrder), asc(partners.id)),
+    db.select().from(contactSubmissions).orderBy(desc(contactSubmissions.createdAt)),
+    db.select().from(newsletterSubscribers).orderBy(desc(newsletterSubscribers.createdAt)),
+    db
+      .select({
+        id: users.id,
+        email: users.email,
+        name: users.name,
+        role: users.role,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .orderBy(asc(users.id)),
+  ]);
 
   const rawSettings = settingsRows[0] ?? DEFAULT_SITE_SETTINGS;
   const normalizedSiteUrl =
@@ -448,6 +466,11 @@ export async function handleGetAdminDashboardData() {
       ...s,
       createdAt: s.createdAt instanceof Date ? s.createdAt.toISOString() : "",
     })),
+    users: userRows.map((u) => ({
+      ...u,
+      role: u.role as "admin" | "editor",
+      createdAt: u.createdAt instanceof Date ? u.createdAt.toISOString() : "",
+    })),
   };
 }
 
@@ -485,7 +508,10 @@ export async function handleUpdateSiteSettings(data: {
   glanceCards: GlanceCardItem[];
   contactPathways: ContactPathwayItem[];
 }) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  if (admin.role !== "admin") {
+    throw new Error("Hanya Admin yang memiliki hak akses untuk mengubah pengaturan Pages & SEO.");
+  }
   await db
     .update(siteSettings)
     .set({
@@ -664,6 +690,111 @@ export async function handleDeleteContactSubmission(data: { id: number }) {
 export async function handleDeleteSubscriber(data: { id: number }) {
   await requireAdmin();
   await db.delete(newsletterSubscribers).where(eq(newsletterSubscribers.id, data.id));
+  return { ok: true as const };
+}
+
+export async function handleSaveUser(data: {
+  id?: number;
+  name: string;
+  email: string;
+  password?: string;
+  role: "admin" | "editor";
+}) {
+  const currentAdmin = await requireAdmin();
+  if (currentAdmin.role !== "admin") {
+    throw new Error("Hanya Admin yang memiliki hak akses untuk mengelola pengguna.");
+  }
+
+  const name = data.name.trim().slice(0, 190);
+  if (!name) {
+    throw new Error("Nama lengkap wajib diisi.");
+  }
+
+  const email = data.email.trim().toLowerCase().slice(0, 190);
+  if (!email || !EMAIL_REGEX.test(email)) {
+    throw new Error("Format alamat email tidak valid.");
+  }
+
+  const role: "admin" | "editor" = data.role === "editor" ? "editor" : "admin";
+
+  if (data.id) {
+    const existing = await db.select().from(users).where(eq(users.id, data.id)).limit(1);
+    if (existing.length === 0) {
+      throw new Error("Pengguna tidak ditemukan.");
+    }
+
+    const duplicates = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(2);
+    if (duplicates.some((u) => u.id !== data.id)) {
+      throw new Error("Alamat email sudah digunakan oleh pengguna lain.");
+    }
+
+    // Guard: Prevent demoting the last admin to editor
+    if (existing[0].role === "admin" && role !== "admin") {
+      const adminCount = await db.select({ id: users.id }).from(users).where(eq(users.role, "admin"));
+      if (adminCount.length <= 1) {
+        throw new Error("Tidak dapat mengubah peran admin terakhir menjadi editor.");
+      }
+    }
+
+    if (data.password && data.password.trim().length > 0) {
+      if (data.password.trim().length < 6) {
+        throw new Error("Password baru minimal 6 karakter.");
+      }
+      const passwordHash = hashPassword(data.password.trim());
+      await db.update(users).set({ name, email, role, passwordHash }).where(eq(users.id, data.id));
+    } else {
+      await db.update(users).set({ name, email, role }).where(eq(users.id, data.id));
+    }
+
+    return { ok: true as const, id: data.id };
+  }
+
+  // Creating new user
+  if (!data.password || data.password.trim().length < 6) {
+    throw new Error("Password awal minimal 6 karakter.");
+  }
+
+  const existingEmail = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  if (existingEmail.length > 0) {
+    throw new Error("Alamat email sudah terdaftar. Silakan gunakan email lain.");
+  }
+
+  const passwordHash = hashPassword(data.password.trim());
+  await db.insert(users).values({
+    name,
+    email,
+    passwordHash,
+    role,
+  });
+
+  return { ok: true as const };
+}
+
+export async function handleDeleteUser(data: { id: number }) {
+  const currentAdmin = await requireAdmin();
+  if (currentAdmin.role !== "admin") {
+    throw new Error("Hanya Admin yang memiliki hak akses untuk menghapus pengguna.");
+  }
+
+  if (currentAdmin.id === data.id) {
+    throw new Error("Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif.");
+  }
+
+  const target = await db.select().from(users).where(eq(users.id, data.id)).limit(1);
+  if (target.length === 0) {
+    throw new Error("Pengguna tidak ditemukan.");
+  }
+
+  if (target[0].role === "admin") {
+    const adminCount = await db.select({ id: users.id }).from(users).where(eq(users.role, "admin"));
+    if (adminCount.length <= 1) {
+      throw new Error("Tidak dapat menghapus satu-satunya akun Admin yang tersisa pada sistem.");
+    }
+  }
+
+  await db.delete(sessions).where(eq(sessions.userId, data.id));
+  await db.delete(users).where(eq(users.id, data.id));
+
   return { ok: true as const };
 }
 

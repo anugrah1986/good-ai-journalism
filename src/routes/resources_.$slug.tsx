@@ -83,8 +83,8 @@ function ResourceDetailPage() {
 
   return (
     <>
-      <section className="container-x pt-10 md:pt-16 pb-12">
-        <nav aria-label="Breadcrumb" className="mb-8">
+      <section className="container-x pt-8 sm:pt-10 md:pt-16 pb-10 sm:pb-12">
+        <nav aria-label="Breadcrumb" className="mb-6 sm:mb-8">
           <Link
             to="/resources"
             className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-[#4E427F] transition-colors"
@@ -93,7 +93,7 @@ function ResourceDetailPage() {
           </Link>
         </nav>
 
-        <div className="grid gap-10 lg:grid-cols-[1.4fr_0.8fr] items-start">
+        <div className="grid gap-8 sm:gap-10 lg:grid-cols-[1.4fr_0.8fr] items-start">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span
@@ -107,20 +107,20 @@ function ResourceDetailPage() {
               </span>
             </div>
 
-            <h1 className="mt-5 font-display text-3xl sm:text-4xl md:text-5xl font-extrabold leading-[1.1] text-[#1E1B2E]">
+            <h1 className="mt-4 sm:mt-5 font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold leading-[1.15] text-[#1E1B2E] tracking-tight break-words">
               {r.title}
             </h1>
-            <p className="mt-5 text-base md:text-lg text-muted-foreground leading-relaxed font-medium">
+            <p className="mt-4 sm:mt-5 text-base sm:text-lg text-muted-foreground leading-relaxed font-medium">
               {r.description}
             </p>
 
             <div
-              className="mt-8 soft-card p-6 md:p-8 prose prose-slate max-w-none text-sm md:text-base text-[#1E1B2E] leading-relaxed space-y-4 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-bold [&_h3]:mt-6 [&_h3]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2"
+              className="mt-6 sm:mt-8 soft-card p-5 sm:p-6 md:p-8 prose prose-slate max-w-none text-sm sm:text-base text-[#1E1B2E] leading-relaxed space-y-4 overflow-x-auto break-words [&_h3]:font-display [&_h3]:text-lg sm:[&_h3]:text-xl [&_h3]:font-bold [&_h3]:mt-6 [&_h3]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2"
               dangerouslySetInnerHTML={{ __html: r.contentHtml }}
             />
           </div>
 
-          <aside className="soft-card p-6 md:p-8 sticky top-28">
+          <aside className="soft-card p-5 sm:p-6 md:p-8 lg:sticky lg:top-28">
             <p className="eyebrow">Resource details</p>
             <dl className="mt-5 space-y-4 text-xs border-b border-border pb-6">
               <div className="flex items-center justify-between">
@@ -147,7 +147,7 @@ function ResourceDetailPage() {
               <a
                 href={r.fileUrl || "#"}
                 download={r.fileType !== "Web" ? "" : undefined}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#4E427F] text-white px-5 py-3 text-xs font-semibold hover:bg-[#3D3366] transition-colors shadow-xs"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#4E427F] text-white px-5 py-3 text-xs font-semibold hover:bg-[#3D3366] transition-colors shadow-xs text-center"
               >
                 <Download className="h-4 w-4" /> Download Resource ({r.fileType})
               </a>
@@ -160,9 +160,9 @@ function ResourceDetailPage() {
       </section>
 
       {related.length > 0 && (
-        <section className="container-x py-16 border-t border-border">
+        <section className="container-x py-12 sm:py-16 border-t border-border">
           <p className="eyebrow mb-4">Related resources</p>
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
             {related.map((rel) => (
               <Link
                 key={rel.id}
