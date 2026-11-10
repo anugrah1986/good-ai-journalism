@@ -77,14 +77,7 @@ type PartnerRow = DashboardData["partners"][number];
 type UserRow = DashboardData["users"][number];
 
 type TabKey =
-  | "overview"
-  | "resources"
-  | "journey"
-  | "partners"
-  | "settings"
-  | "inbox"
-  | "users"
-  | "security";
+  "overview" | "resources" | "journey" | "partners" | "settings" | "inbox" | "users" | "security";
 
 const BRAND_TINTS = [
   { label: "Harmony Teal (#59B0A0)", value: "#59B0A0" },
@@ -245,9 +238,7 @@ function AdminDashboardPage() {
                     setMobileMenuOpen(false);
                   }}
                   className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs font-semibold transition-all text-left ${
-                    isActive
-                      ? "bg-[#4E427F] text-white shadow-xs"
-                      : "text-[#1E1B2E] hover:bg-muted"
+                    isActive ? "bg-[#4E427F] text-white shadow-xs" : "text-[#1E1B2E] hover:bg-muted"
                   }`}
                 >
                   <span className="flex items-center gap-3">
@@ -521,7 +512,10 @@ function OverviewSection({
             className="soft-card soft-card-hover p-4 sm:p-5 text-left w-full overflow-hidden"
           >
             <p className="text-xs font-semibold text-muted-foreground truncate">{stat.label}</p>
-            <p className="mt-1.5 font-display text-2xl sm:text-3xl font-extrabold" style={{ color: stat.color }}>
+            <p
+              className="mt-1.5 font-display text-2xl sm:text-3xl font-extrabold"
+              style={{ color: stat.color }}
+            >
               {stat.value}
             </p>
             <p className="mt-1 text-[11px] text-muted-foreground truncate">{stat.sub} →</p>
@@ -532,7 +526,9 @@ function OverviewSection({
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         <div className="soft-card p-4 sm:p-6 bg-white overflow-hidden">
           <div className="flex items-center justify-between gap-2 mb-4">
-            <h2 className="font-display text-base sm:text-lg font-bold truncate">Recent Open Resources</h2>
+            <h2 className="font-display text-base sm:text-lg font-bold truncate">
+              Recent Open Resources
+            </h2>
             <button
               onClick={() => onNavigateTab("resources")}
               className="text-xs font-semibold text-[#4E427F] hover:underline shrink-0"
@@ -564,7 +560,9 @@ function OverviewSection({
 
         <div className="soft-card p-4 sm:p-6 bg-white overflow-hidden">
           <div className="flex items-center justify-between gap-2 mb-4">
-            <h2 className="font-display text-base sm:text-lg font-bold truncate">Recent Contact Messages</h2>
+            <h2 className="font-display text-base sm:text-lg font-bold truncate">
+              Recent Contact Messages
+            </h2>
             <button
               onClick={() => onNavigateTab("inbox")}
               className="text-xs font-semibold text-[#4E427F] hover:underline shrink-0"
@@ -2374,7 +2372,9 @@ function UsersManagerSection({
                     <p className="font-bold text-xs text-[#1E1B2E] truncate flex items-center gap-1.5">
                       {u.name}
                       {isCurrent && (
-                        <span className="text-[10px] text-muted-foreground font-normal">(Anda)</span>
+                        <span className="text-[10px] text-muted-foreground font-normal">
+                          (Anda)
+                        </span>
                       )}
                     </p>
                     <p className="text-[11px] text-muted-foreground truncate">{u.email}</p>
@@ -2382,9 +2382,7 @@ function UsersManagerSection({
                 </div>
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0 ${
-                    isAdmin
-                      ? "bg-[#4E427F]/10 text-[#4E427F]"
-                      : "bg-[#59B0A0]/15 text-[#246B5E]"
+                    isAdmin ? "bg-[#4E427F]/10 text-[#4E427F]" : "bg-[#59B0A0]/15 text-[#246B5E]"
                   }`}
                 >
                   {isAdmin ? <Shield className="h-3 w-3" /> : <UserCheck className="h-3 w-3" />}
@@ -2467,7 +2465,11 @@ function UsersManagerSection({
                             : "bg-[#59B0A0]/15 text-[#246B5E]"
                         }`}
                       >
-                        {isAdmin ? <Shield className="h-3 w-3" /> : <UserCheck className="h-3 w-3" />}
+                        {isAdmin ? (
+                          <Shield className="h-3 w-3" />
+                        ) : (
+                          <UserCheck className="h-3 w-3" />
+                        )}
                         {u.role}
                       </span>
                     </td>

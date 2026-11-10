@@ -89,7 +89,10 @@ function ProgramPage() {
           {settings.programObjectives.map((o) => {
             const iconColor = getAccessibleTextColor(o.tint);
             return (
-              <div key={o.title} className="soft-card soft-card-hover p-6 sm:p-8 relative overflow-hidden">
+              <div
+                key={o.title}
+                className="soft-card soft-card-hover p-6 sm:p-8 relative overflow-hidden"
+              >
                 <div
                   className="absolute -top-16 -right-16 h-52 w-52 rounded-full opacity-25"
                   style={{ background: `radial-gradient(closest-side, ${o.tint}, transparent)` }}
@@ -101,7 +104,9 @@ function ProgramPage() {
                   >
                     <DynamicIcon name={o.icon} className="h-6 w-6" />
                   </span>
-                  <h3 className="mt-5 sm:mt-6 font-display text-xl sm:text-2xl font-bold text-[#1E1B2E]">{o.title}</h3>
+                  <h3 className="mt-5 sm:mt-6 font-display text-xl sm:text-2xl font-bold text-[#1E1B2E]">
+                    {o.title}
+                  </h3>
                   <p className="mt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium">
                     {o.description}
                   </p>

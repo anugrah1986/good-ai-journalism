@@ -110,8 +110,12 @@ function Home() {
                   { k: "∞", v: "Open resources" },
                 ].map((s) => (
                   <div key={s.v} className="min-w-0">
-                    <dt className="font-display text-2xl sm:text-3xl font-extrabold text-[#4E427F]">{s.k}</dt>
-                    <dd className="text-[11px] sm:text-xs font-medium text-muted-foreground mt-1 leading-snug">{s.v}</dd>
+                    <dt className="font-display text-2xl sm:text-3xl font-extrabold text-[#4E427F]">
+                      {s.k}
+                    </dt>
+                    <dd className="text-[11px] sm:text-xs font-medium text-muted-foreground mt-1 leading-snug">
+                      {s.v}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -248,7 +252,10 @@ function Home() {
 
         <ol className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {phases.map((s, i) => (
-            <li key={s.id} className="soft-card soft-card-hover p-5 sm:p-6 group flex flex-col justify-between">
+            <li
+              key={s.id}
+              className="soft-card soft-card-hover p-5 sm:p-6 group flex flex-col justify-between"
+            >
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#246B5E]">
@@ -258,7 +265,9 @@ function Home() {
                     <DynamicIcon name={s.icon} className="h-4 w-4" />
                   </span>
                 </div>
-                <h3 className="mt-4 sm:mt-5 font-display text-lg sm:text-xl font-bold text-[#1E1B2E] leading-snug">{s.shortTitle}</h3>
+                <h3 className="mt-4 sm:mt-5 font-display text-lg sm:text-xl font-bold text-[#1E1B2E] leading-snug">
+                  {s.shortTitle}
+                </h3>
                 <p className="mt-2 text-xs text-muted-foreground leading-relaxed">{s.shortDesc}</p>
               </div>
               <div className="mt-5">

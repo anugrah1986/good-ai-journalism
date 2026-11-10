@@ -130,7 +130,9 @@ function ResourcesPage() {
         <p className="eyebrow mb-4">All resources ({filtered.length})</p>
         {filtered.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-border p-10 sm:p-16 text-center">
-            <p className="font-display text-xl sm:text-2xl font-bold text-[#1E1B2E]">Nothing quite matches.</p>
+            <p className="font-display text-xl sm:text-2xl font-bold text-[#1E1B2E]">
+              Nothing quite matches.
+            </p>
             <p className="mt-2 text-xs sm:text-sm text-muted-foreground">
               Try a different keyword or category.
             </p>

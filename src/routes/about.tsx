@@ -106,7 +106,9 @@ function AboutPage() {
                 className="soft-card p-5 sm:p-6 border-t-4"
                 style={{ borderTopColor: v.color }}
               >
-                <h3 className="font-display text-lg sm:text-xl font-bold text-[#1E1B2E]">{v.title}</h3>
+                <h3 className="font-display text-lg sm:text-xl font-bold text-[#1E1B2E]">
+                  {v.title}
+                </h3>
                 <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   {v.description}
                 </p>
@@ -140,9 +142,13 @@ function AboutPage() {
                     className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl border border-border grid place-items-center bg-white shadow-xs"
                     style={{ color: roleColor }}
                   >
-                    <span className="font-display text-xl sm:text-2xl font-extrabold">{p.name[0]}</span>
+                    <span className="font-display text-xl sm:text-2xl font-extrabold">
+                      {p.name[0]}
+                    </span>
                   </div>
-                  <h3 className="mt-5 sm:mt-6 font-display text-xl sm:text-2xl font-bold text-[#1E1B2E]">{p.name}</h3>
+                  <h3 className="mt-5 sm:mt-6 font-display text-xl sm:text-2xl font-bold text-[#1E1B2E]">
+                    {p.name}
+                  </h3>
                   <p
                     className="mt-1 text-xs font-semibold uppercase tracking-wider"
                     style={{ color: roleColor }}

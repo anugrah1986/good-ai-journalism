@@ -106,7 +106,9 @@ function ContactPage() {
                   >
                     <DynamicIcon name={p.icon} className="h-5 w-5" />
                   </span>
-                  <h2 className="mt-4 sm:mt-5 font-display text-lg sm:text-xl font-bold text-[#1E1B2E]">{p.title}</h2>
+                  <h2 className="mt-4 sm:mt-5 font-display text-lg sm:text-xl font-bold text-[#1E1B2E]">
+                    {p.title}
+                  </h2>
                   <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
                     {p.description}
                   </p>

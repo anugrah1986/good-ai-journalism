@@ -723,14 +723,21 @@ export async function handleSaveUser(data: {
       throw new Error("Pengguna tidak ditemukan.");
     }
 
-    const duplicates = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(2);
+    const duplicates = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(2);
     if (duplicates.some((u) => u.id !== data.id)) {
       throw new Error("Alamat email sudah digunakan oleh pengguna lain.");
     }
 
     // Guard: Prevent demoting the last admin to editor
     if (existing[0].role === "admin" && role !== "admin") {
-      const adminCount = await db.select({ id: users.id }).from(users).where(eq(users.role, "admin"));
+      const adminCount = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.role, "admin"));
       if (adminCount.length <= 1) {
         throw new Error("Tidak dapat mengubah peran admin terakhir menjadi editor.");
       }
@@ -754,7 +761,11 @@ export async function handleSaveUser(data: {
     throw new Error("Password awal minimal 6 karakter.");
   }
 
-  const existingEmail = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const existingEmail = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
   if (existingEmail.length > 0) {
     throw new Error("Alamat email sudah terdaftar. Silakan gunakan email lain.");
   }
