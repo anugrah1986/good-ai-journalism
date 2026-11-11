@@ -36,8 +36,8 @@ export const Route = createFileRoute("/")({
         {
           rel: "preload",
           as: "image",
-          href: heroAvif,
-          type: "image/avif",
+          href: settings?.heroImage || heroAvif,
+          type: settings?.heroImage ? "image/webp" : "image/avif",
           fetchPriority: "high",
         },
       ],
@@ -123,23 +123,35 @@ function Home() {
 
             <div className="relative animate-fade-up" style={{ animationDelay: "150ms" }}>
               <div className="relative aspect-[4/3] sm:aspect-[5/6] max-h-[540px] overflow-hidden rounded-3xl border border-border shadow-lg">
-                <picture>
-                  <source srcSet={heroAvif} type="image/avif" />
-                  <source
-                    srcSet={`${hero640Webp} 640w, ${hero1080Webp} 1080w`}
-                    sizes="(max-width: 768px) 92vw, 560px"
-                    type="image/webp"
-                  />
+                {settings.heroImage ? (
                   <img
-                    src={hero1080Webp}
-                    alt="An Indonesian journalist with a notebook amid tropical landscapes and abstract shapes representing knowledge networks."
+                    src={settings.heroImage}
+                    alt="AI for Good Journalism Hero"
                     width={1080}
                     height={810}
                     fetchPriority="high"
                     decoding="async"
                     className="h-full w-full object-cover"
                   />
-                </picture>
+                ) : (
+                  <picture>
+                    <source srcSet={heroAvif} type="image/avif" />
+                    <source
+                      srcSet={`${hero640Webp} 640w, ${hero1080Webp} 1080w`}
+                      sizes="(max-width: 768px) 92vw, 560px"
+                      type="image/webp"
+                    />
+                    <img
+                      src={hero1080Webp}
+                      alt="An Indonesian journalist with a notebook amid tropical landscapes and abstract shapes representing knowledge networks."
+                      width={1080}
+                      height={810}
+                      fetchPriority="high"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                  </picture>
+                )}
               </div>
               <div className="absolute bottom-3 left-3 sm:-bottom-5 sm:-left-5 hidden sm:block soft-card p-4 sm:p-4.5 max-w-[220px] md:max-w-[240px] bg-white/95 backdrop-blur-xs border border-[#59B0A0]/30 shadow-md">
                 <p className="eyebrow">Field note</p>
@@ -176,17 +188,29 @@ function Home() {
       <section className="container-x py-14 sm:py-20 md:py-28 lg:py-32">
         <div className="grid gap-8 sm:gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-20 items-center">
           <div className="relative aspect-[4/3] sm:aspect-square max-h-[500px] overflow-hidden rounded-3xl border border-border shadow-xs">
-            <img
-              src={why960Webp}
-              srcSet={`${why640Webp} 640w, ${why960Webp} 960w`}
-              sizes="(max-width: 768px) 92vw, 560px"
-              alt="Hands holding an open notebook with pressed leaves and sketches surrounded by tropical plants."
-              loading="lazy"
-              decoding="async"
-              width={960}
-              height={960}
-              className="h-full w-full object-cover"
-            />
+            {settings.whyImage ? (
+              <img
+                src={settings.whyImage}
+                alt="Why this matters illustration"
+                loading="lazy"
+                decoding="async"
+                width={960}
+                height={960}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <img
+                src={why960Webp}
+                srcSet={`${why640Webp} 640w, ${why960Webp} 960w`}
+                sizes="(max-width: 768px) 92vw, 560px"
+                alt="Hands holding an open notebook with pressed leaves and sketches surrounded by tropical plants."
+                loading="lazy"
+                decoding="async"
+                width={960}
+                height={960}
+                className="h-full w-full object-cover"
+              />
+            )}
           </div>
           <div>
             <p className="eyebrow">{settings.whyEyebrow}</p>

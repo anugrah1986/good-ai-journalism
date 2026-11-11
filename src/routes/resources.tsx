@@ -151,27 +151,30 @@ function ResourcesPage() {
 
 function ResourceCard({ r, large }: { r: LoadedResource; large?: boolean }) {
   return (
-    <article className="soft-card soft-card-hover overflow-hidden flex flex-col border border-border">
+    <article className="soft-card soft-card-hover overflow-hidden flex flex-col border border-border group">
       <div
-        className={`relative ${large ? "h-44" : "h-32"} overflow-hidden`}
-        style={{ background: `linear-gradient(135deg, ${r.tint}30, ${r.tint}10)` }}
+        className={`relative ${large ? "h-48 sm:h-52" : "h-36 sm:h-40"} overflow-hidden`}
+        style={{ background: `linear-gradient(135deg, ${r.tint}35, ${r.tint}15)` }}
       >
-        {r.thumbnailUrl && (
-          <img
-            src={r.thumbnailUrl}
-            alt={r.title}
-            loading="lazy"
-            decoding="async"
-            width={640}
-            height={360}
-            className="absolute inset-0 h-full w-full object-cover opacity-85"
-          />
+        {r.thumbnailUrl ? (
+          <>
+            <img
+              src={r.thumbnailUrl}
+              alt={r.title}
+              loading="lazy"
+              decoding="async"
+              width={640}
+              height={360}
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent pointer-events-none" />
+          </>
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center opacity-25">
+            <BookOpen className="h-14 w-14 text-[#4E427F]" />
+          </div>
         )}
-        <div
-          className="absolute inset-0 opacity-20"
-          style={{ background: `radial-gradient(ellipse at 80% 20%, white, transparent 60%)` }}
-        />
-        <div className="absolute bottom-3 left-4 flex items-center gap-2">
+        <div className="absolute bottom-3 left-4 flex items-center gap-2 z-10">
           <span className="rounded-full bg-white/95 backdrop-blur px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1E1B2E] shadow-xs">
             {r.category}
           </span>
@@ -207,7 +210,11 @@ function ResourceCard({ r, large }: { r: LoadedResource; large?: boolean }) {
             </Link>
             <a
               href={r.fileUrl || "#"}
-              download={r.fileType !== "Web" ? "" : undefined}
+              download={
+                r.fileType !== "Web" && r.fileUrl && !r.fileUrl.startsWith("http") ? "" : undefined
+              }
+              target={r.fileUrl?.startsWith("http") ? "_blank" : undefined}
+              rel={r.fileUrl?.startsWith("http") ? "noopener noreferrer" : undefined}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#4E427F] text-white px-3 py-1.5 text-xs font-semibold hover:bg-[#3D3366] transition-colors shadow-xs"
             >
               <Download className="h-3 w-3" /> Download

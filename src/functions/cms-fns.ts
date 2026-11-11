@@ -110,12 +110,14 @@ export const updateSiteSettingsServerFn = createServerFn({ method: "POST" })
       heroHighlight: string;
       heroSubtitle: string;
       heroFieldNote: string;
+      heroImage?: string | null;
       whyEyebrow: string;
       whyTitle: string;
       whyHighlight: string;
       whyParagraph1: string;
       whyParagraph2: string;
       whyParagraph3: string;
+      whyImage?: string | null;
       programHeadline: string;
       programDescription: string;
       programThemes: string[];

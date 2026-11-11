@@ -25,7 +25,11 @@ import {
   Lock,
   Menu,
   X,
+  RotateCcw,
+  Image as ImageIcon,
 } from "lucide-react";
+import hero1080Webp from "@/assets/hero-1080.webp";
+import why960Webp from "@/assets/why-960.webp";
 import { Logo } from "@/components/site/Logo";
 import {
   getAdminSessionServerFn,
@@ -828,45 +832,146 @@ function ResourcesManagerSection({
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Download File URL (or Upload Document)
-              </label>
-              <div className="flex gap-2">
-                <input
-                  value={editing.fileUrl || ""}
-                  onChange={(e) => setEditing({ ...editing, fileUrl: e.target.value })}
-                  className="flex-1 rounded-xl border border-border px-3.5 py-2 text-xs"
-                />
-                <label className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted px-3 py-2 text-xs font-semibold cursor-pointer hover:bg-border">
-                  <Upload className="h-3.5 w-3.5" />
-                  {uploadingFile ? "..." : "Upload"}
-                  <input type="file" className="hidden" onChange={(e) => handleUpload(e, "file")} />
-                </label>
+            {/* Cover Image (Thumbnail) Card */}
+            <div className="sm:col-span-2 border border-border rounded-2xl p-4 bg-slate-50/70 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label className="block text-xs font-bold text-[#1E1B2E]">
+                    Cover Gambar Resource (Thumbnail)
+                  </label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Ditampilkan di bagian atas kartu katalog materi. Rekomendasi rasio 16:9 (min.
+                    640×360px).
+                  </p>
+                </div>
+                <span
+                  className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                    editing.thumbnailUrl
+                      ? "bg-[#246B5E]/10 text-[#246B5E]"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {editing.thumbnailUrl ? "Cover Terpasang" : "Warna Polos (Default)"}
+                </span>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-4 items-start">
+                <div className="relative aspect-[16/9] w-full sm:w-56 overflow-hidden rounded-xl border border-border bg-slate-100 shrink-0 shadow-xs flex items-center justify-center">
+                  {editing.thumbnailUrl ? (
+                    <img
+                      src={editing.thumbnailUrl}
+                      alt="Cover Preview"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div
+                      className="h-full w-full flex flex-col items-center justify-center text-muted-foreground gap-1.5 p-3 text-center"
+                      style={{
+                        background: `linear-gradient(135deg, ${editing.tint || "#59B0A0"}30, ${editing.tint || "#59B0A0"}10)`,
+                      }}
+                    >
+                      <ImageIcon className="h-6 w-6 text-muted-foreground/60" />
+                      <span className="text-[10px] font-medium">Belum ada cover gambar</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2.5 flex-1 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 rounded-xl bg-[#4E427F] text-white px-3.5 py-2 font-semibold hover:bg-[#3D3366] cursor-pointer shadow-xs transition-colors">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingThumb
+                        ? "Mengunggah cover..."
+                        : editing.thumbnailUrl
+                          ? "Ganti Cover Gambar"
+                          : "Upload Cover Gambar"}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/avif"
+                        disabled={uploadingThumb}
+                        className="hidden"
+                        onChange={(e) => handleUpload(e, "thumb")}
+                      />
+                    </label>
+                    {editing.thumbnailUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setEditing({ ...editing, thumbnailUrl: "" })}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-white px-3 py-2 font-medium text-muted-foreground hover:text-red-600 hover:border-red-200 transition-colors"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Hapus Cover
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-muted-foreground text-[11px] leading-relaxed">
+                    Sistem otomatis mengompresi dan mengonversi gambar ke format WebP kualitas 82.
+                  </p>
+                  {editing.thumbnailUrl && (
+                    <p className="text-[11px] font-mono text-muted-foreground truncate">
+                      File: <span className="text-[#4E427F]">{editing.thumbnailUrl}</span>
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Thumbnail Image (Auto-converted to WebP)
-              </label>
-              <div className="flex gap-2">
-                <input
-                  value={editing.thumbnailUrl || ""}
-                  onChange={(e) => setEditing({ ...editing, thumbnailUrl: e.target.value })}
-                  placeholder="/uploads/cover.webp (optional)"
-                  className="flex-1 rounded-xl border border-border px-3.5 py-2 text-xs"
-                />
-                <label className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted px-3 py-2 text-xs font-semibold cursor-pointer hover:bg-border">
-                  <Upload className="h-3.5 w-3.5" />
-                  {uploadingThumb ? "..." : "Image"}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => handleUpload(e, "thumb")}
-                  />
+            {/* File PDF / Dokumen Unduhan Card */}
+            <div className="sm:col-span-2 border border-border rounded-2xl p-4 bg-slate-50/70 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label className="block text-xs font-bold text-[#1E1B2E]">
+                    Berkas Unduhan (File PDF / Dokumen)
+                  </label>
+                  <p className="text-[11px] text-muted-foreground">
+                    File yang otomatis diunduh pengunjung saat mengklik tombol "Download" di halaman
+                    materi.
+                  </p>
+                </div>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#4E427F]/10 text-[#4E427F]">
+                  Format: {editing.fileType || "PDF"}
+                </span>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3 items-start">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 rounded-xl bg-[#4E427F] text-white px-3.5 py-2 text-xs font-semibold hover:bg-[#3D3366] cursor-pointer shadow-xs transition-colors">
+                    <Upload className="h-3.5 w-3.5" />
+                    {uploadingFile ? "Mengunggah berkas..." : "Upload File PDF / Dokumen Baru"}
+                    <input
+                      type="file"
+                      accept=".pdf,.doc,.docx,.zip,.md,.txt"
+                      disabled={uploadingFile}
+                      className="hidden"
+                      onChange={(e) => handleUpload(e, "file")}
+                    />
+                  </label>
+                  {editing.fileUrl &&
+                    editing.fileUrl !== "#" &&
+                    editing.fileUrl !== "/resources/" && (
+                      <a
+                        href={editing.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-white px-3 py-2 text-xs font-medium text-[#1E1B2E] hover:border-[#4E427F] transition-colors"
+                      >
+                        <Download className="h-3.5 w-3.5 text-[#4E427F]" />
+                        Test Unduh Berkas
+                        <ExternalLink className="h-3 w-3 text-muted-foreground" />
+                      </a>
+                    )}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                  Atau edit path / URL berkas unduhan secara manual:
                 </label>
+                <input
+                  value={editing.fileUrl || ""}
+                  onChange={(e) => setEditing({ ...editing, fileUrl: e.target.value })}
+                  placeholder="/resources/nama-file.pdf atau https://..."
+                  className="w-full rounded-xl border border-border px-3.5 py-2 text-xs font-mono bg-white"
+                />
               </div>
             </div>
 
@@ -965,7 +1070,19 @@ function ResourcesManagerSection({
       <div className="space-y-3 sm:hidden">
         {resources.map((r) => (
           <div key={r.id} className="soft-card p-4 bg-white space-y-3">
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start justify-between gap-3">
+              <div className="h-14 w-20 rounded-xl border border-border overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
+                {r.thumbnailUrl ? (
+                  <img src={r.thumbnailUrl} alt={r.title} className="h-full w-full object-cover" />
+                ) : (
+                  <div
+                    className="h-full w-full flex items-center justify-center text-[10px] font-bold text-muted-foreground"
+                    style={{ background: `linear-gradient(135deg, ${r.tint}30, ${r.tint}10)` }}
+                  >
+                    {r.fileType}
+                  </div>
+                )}
+              </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold">
@@ -1051,10 +1168,32 @@ function ResourcesManagerSection({
                 <tr key={r.id} className="hover:bg-muted/30">
                   <td className="py-3.5 px-4 font-mono text-muted-foreground">{r.sortOrder}</td>
                   <td className="py-3.5 px-4">
-                    <p className="font-bold text-[#1E1B2E]">{r.title}</p>
-                    <p className="text-[11px] font-mono text-muted-foreground">
-                      /resources/{r.slug}
-                    </p>
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-14 rounded-lg border border-border overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
+                        {r.thumbnailUrl ? (
+                          <img
+                            src={r.thumbnailUrl}
+                            alt={r.title}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div
+                            className="h-full w-full flex items-center justify-center text-[9px] font-bold text-muted-foreground"
+                            style={{
+                              background: `linear-gradient(135deg, ${r.tint}30, ${r.tint}10)`,
+                            }}
+                          >
+                            {r.fileType}
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-[#1E1B2E]">{r.title}</p>
+                        <p className="text-[11px] font-mono text-muted-foreground">
+                          /resources/{r.slug}
+                        </p>
+                      </div>
+                    </div>
                   </td>
                   <td className="py-3.5 px-4">
                     <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold">
@@ -1614,6 +1753,40 @@ function SettingsManagerSection({
   const [form, setForm] = useState(settings);
   const [themesText, setThemesText] = useState(settings.programThemes.join(", "));
   const [saving, setSaving] = useState(false);
+  const [subTab, setSubTab] = useState<"homepage" | "pages" | "seo">("homepage");
+  const [uploadingHero, setUploadingHero] = useState(false);
+  const [uploadingWhy, setUploadingWhy] = useState(false);
+
+  async function handleImageUpload(
+    e: React.ChangeEvent<HTMLInputElement>,
+    field: "heroImage" | "whyImage",
+  ) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (field === "heroImage") setUploadingHero(true);
+    else setUploadingWhy(true);
+
+    try {
+      const base64Data = await fileToBase64(file);
+      const res = await uploadMediaServerFn({
+        data: {
+          fileName: file.name,
+          mimeType: file.type || "image/jpeg",
+          base64Data,
+        },
+      });
+      if (res.ok) {
+        setForm((prev) => ({ ...prev, [field]: res.url }));
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Gagal mengunggah gambar.";
+      alert(msg);
+    } finally {
+      if (field === "heroImage") setUploadingHero(false);
+      else setUploadingWhy(false);
+      e.target.value = "";
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -1650,250 +1823,493 @@ function SettingsManagerSection({
         </button>
       </div>
 
+      {/* Sub-Tabs Navigation */}
+      <div className="flex border-b border-border gap-2 pb-px overflow-x-auto">
+        <button
+          type="button"
+          onClick={() => setSubTab("homepage")}
+          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors whitespace-nowrap ${
+            subTab === "homepage"
+              ? "border-[#4E427F] text-[#4E427F] bg-[#4E427F]/5 rounded-t-xl"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <span>🏠</span> Homepage & Banners
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab("pages")}
+          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors whitespace-nowrap ${
+            subTab === "pages"
+              ? "border-[#4E427F] text-[#4E427F] bg-[#4E427F]/5 rounded-t-xl"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <span>📄</span> Program & About Pages
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab("seo")}
+          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors whitespace-nowrap ${
+            subTab === "seo"
+              ? "border-[#4E427F] text-[#4E427F] bg-[#4E427F]/5 rounded-t-xl"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <span>⚙️</span> Global SEO & Contact
+        </button>
+      </div>
+
       {/* Global SEO */}
-      <div className="soft-card p-6 bg-white space-y-4">
-        <h2 className="font-display text-lg font-bold border-b border-border pb-2">
-          1. Global SEO & Brand Identity
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-semibold mb-1">Site Name</label>
-            <input
-              value={form.siteName}
-              onChange={(e) => setForm({ ...form, siteName: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Default Tagline</label>
-            <input
-              value={form.siteTagline}
-              onChange={(e) => setForm({ ...form, siteTagline: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Canonical Site URL</label>
-            <input
-              value={form.siteUrl}
-              onChange={(e) => setForm({ ...form, siteUrl: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Default OpenGraph Image URL</label>
-            <input
-              value={form.ogImage}
-              onChange={(e) => setForm({ ...form, ogImage: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold mb-1">Global Meta Description</label>
-            <textarea
-              rows={2}
-              value={form.siteDescription}
-              onChange={(e) => setForm({ ...form, siteDescription: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
+      {subTab === "seo" && (
+        <div className="soft-card p-6 bg-white space-y-4">
+          <h2 className="font-display text-lg font-bold border-b border-border pb-2">
+            Global SEO & Brand Identity
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold mb-1">Site Name</label>
+              <input
+                value={form.siteName}
+                onChange={(e) => setForm({ ...form, siteName: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Default Tagline</label>
+              <input
+                value={form.siteTagline}
+                onChange={(e) => setForm({ ...form, siteTagline: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Canonical Site URL</label>
+              <input
+                value={form.siteUrl}
+                onChange={(e) => setForm({ ...form, siteUrl: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Default OpenGraph Image URL
+              </label>
+              <input
+                value={form.ogImage}
+                onChange={(e) => setForm({ ...form, ogImage: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold mb-1">Global Meta Description</label>
+              <textarea
+                rows={2}
+                value={form.siteDescription}
+                onChange={(e) => setForm({ ...form, siteDescription: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Homepage Hero & Why */}
-      <div className="soft-card p-6 bg-white space-y-4">
-        <h2 className="font-display text-lg font-bold border-b border-border pb-2">
-          2. Homepage Content (Hero & "Why This Matters")
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-semibold mb-1">Hero Badge</label>
-            <input
-              value={form.heroBadge}
-              onChange={(e) => setForm({ ...form, heroBadge: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">
-              Hero Highlight Phrase (colored in Teal)
-            </label>
-            <input
-              value={form.heroHighlight}
-              onChange={(e) => setForm({ ...form, heroHighlight: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold mb-1">Hero Headline</label>
-            <input
-              value={form.heroTitle}
-              onChange={(e) => setForm({ ...form, heroTitle: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold mb-1">Hero Subtitle</label>
-            <textarea
-              rows={2}
-              value={form.heroSubtitle}
-              onChange={(e) => setForm({ ...form, heroSubtitle: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold mb-1">Hero Floating Field Note</label>
-            <input
-              value={form.heroFieldNote}
-              onChange={(e) => setForm({ ...form, heroFieldNote: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
+      {subTab === "homepage" && (
+        <div className="soft-card p-6 bg-white space-y-4">
+          <h2 className="font-display text-lg font-bold border-b border-border pb-2">
+            Homepage Content (Hero & "Why This Matters")
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold mb-1">Hero Badge</label>
+              <input
+                value={form.heroBadge}
+                onChange={(e) => setForm({ ...form, heroBadge: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Hero Highlight Phrase (colored in Teal)
+              </label>
+              <input
+                value={form.heroHighlight}
+                onChange={(e) => setForm({ ...form, heroHighlight: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold mb-1">Hero Headline</label>
+              <input
+                value={form.heroTitle}
+                onChange={(e) => setForm({ ...form, heroTitle: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold mb-1">Hero Subtitle</label>
+              <textarea
+                rows={2}
+                value={form.heroSubtitle}
+                onChange={(e) => setForm({ ...form, heroSubtitle: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold mb-1">Hero Floating Field Note</label>
+              <input
+                value={form.heroFieldNote}
+                onChange={(e) => setForm({ ...form, heroFieldNote: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
 
-          <div>
-            <label className="block text-xs font-semibold mb-1">Why Section Headline</label>
-            <input
-              value={form.whyTitle}
-              onChange={(e) => setForm({ ...form, whyTitle: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Why Highlight Phrase</label>
-            <input
-              value={form.whyHighlight}
-              onChange={(e) => setForm({ ...form, whyHighlight: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div className="sm:col-span-2 space-y-2">
-            <label className="block text-xs font-semibold">Why Paragraphs (1, 2, 3)</label>
-            <textarea
-              rows={2}
-              value={form.whyParagraph1}
-              onChange={(e) => setForm({ ...form, whyParagraph1: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-xs"
-            />
-            <textarea
-              rows={2}
-              value={form.whyParagraph2}
-              onChange={(e) => setForm({ ...form, whyParagraph2: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-xs"
-            />
-            <textarea
-              rows={2}
-              value={form.whyParagraph3}
-              onChange={(e) => setForm({ ...form, whyParagraph3: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-xs"
-            />
+            {/* Hero Image Upload */}
+            <div className="sm:col-span-2 border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label className="block text-xs font-semibold">
+                  Hero Section Image (Gambar Banner Utama)
+                </label>
+                <span
+                  className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full ${
+                    form.heroImage
+                      ? "bg-[#246B5E]/10 text-[#246B5E]"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {form.heroImage ? "Gambar Kustom Aktif" : "Gambar Bawaan (Default)"}
+                </span>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-4 items-start">
+                <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full sm:w-64 max-h-44 overflow-hidden rounded-2xl border border-border bg-slate-50 shrink-0 shadow-xs">
+                  <img
+                    src={form.heroImage || hero1080Webp}
+                    alt="Hero Preview"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="space-y-2.5 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 rounded-xl bg-[#4E427F] text-white px-3.5 py-2 font-semibold hover:bg-[#3D3366] cursor-pointer shadow-xs transition-colors">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingHero ? "Mengunggah..." : "Upload Gambar Hero"}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/avif"
+                        disabled={uploadingHero}
+                        onChange={(e) => handleImageUpload(e, "heroImage")}
+                        className="hidden"
+                      />
+                    </label>
+                    {form.heroImage && (
+                      <button
+                        type="button"
+                        onClick={() => setForm({ ...form, heroImage: null })}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-white px-3 py-2 font-medium text-muted-foreground hover:text-red-600 hover:border-red-200 transition-colors"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        Reset ke Default
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed text-[11px]">
+                    Rekomendasi rasio 4:3 atau 16:9 (lebar min. 1080px). Sistem otomatis mengonversi
+                    ke format WebP agar website tetap cepat dibuka.
+                  </p>
+                  {form.heroImage && (
+                    <p className="text-[11px] text-muted-foreground truncate max-w-sm">
+                      URL: <code className="text-[#4E427F] font-mono">{form.heroImage}</code>
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Hero Image Upload */}
+            <div className="sm:col-span-2 border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label className="block text-xs font-semibold">
+                  Hero Section Image (Gambar Banner Utama)
+                </label>
+                <span
+                  className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full ${
+                    form.heroImage
+                      ? "bg-[#246B5E]/10 text-[#246B5E]"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {form.heroImage ? "Gambar Kustom Aktif" : "Gambar Bawaan (Default)"}
+                </span>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-4 items-start">
+                <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full sm:w-64 max-h-44 overflow-hidden rounded-2xl border border-border bg-slate-50 shrink-0 shadow-xs">
+                  <img
+                    src={form.heroImage || hero1080Webp}
+                    alt="Hero Preview"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="space-y-2.5 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 rounded-xl bg-[#4E427F] text-white px-3.5 py-2 font-semibold hover:bg-[#3D3366] cursor-pointer shadow-xs transition-colors">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingHero ? "Mengunggah..." : "Upload Gambar Hero"}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/avif"
+                        disabled={uploadingHero}
+                        onChange={(e) => handleImageUpload(e, "heroImage")}
+                        className="hidden"
+                      />
+                    </label>
+                    {form.heroImage && (
+                      <button
+                        type="button"
+                        onClick={() => setForm({ ...form, heroImage: null })}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-white px-3 py-2 font-medium text-muted-foreground hover:text-red-600 hover:border-red-200 transition-colors"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        Reset ke Default
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed text-[11px]">
+                    Rekomendasi rasio 4:3 atau 16:9 (lebar min. 1080px). Sistem otomatis mengonversi
+                    ke format WebP agar website tetap cepat dibuka.
+                  </p>
+                  {form.heroImage && (
+                    <p className="text-[11px] text-muted-foreground truncate max-w-sm">
+                      URL: <code className="text-[#4E427F] font-mono">{form.heroImage}</code>
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">Why Section Headline</label>
+              <input
+                value={form.whyTitle}
+                onChange={(e) => setForm({ ...form, whyTitle: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Why Highlight Phrase</label>
+              <input
+                value={form.whyHighlight}
+                onChange={(e) => setForm({ ...form, whyHighlight: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2 space-y-2">
+              <label className="block text-xs font-semibold">Why Paragraphs (1, 2, 3)</label>
+              <textarea
+                rows={2}
+                value={form.whyParagraph1}
+                onChange={(e) => setForm({ ...form, whyParagraph1: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-xs"
+              />
+              <textarea
+                rows={2}
+                value={form.whyParagraph2}
+                onChange={(e) => setForm({ ...form, whyParagraph2: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-xs"
+              />
+              <textarea
+                rows={2}
+                value={form.whyParagraph3}
+                onChange={(e) => setForm({ ...form, whyParagraph3: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-xs"
+              />
+            </div>
+
+            {/* Why Section Image Upload */}
+            <div className="sm:col-span-2 border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label className="block text-xs font-semibold">
+                  Why Section Image (Gambar "Why This Matters")
+                </label>
+                <span
+                  className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full ${
+                    form.whyImage
+                      ? "bg-[#246B5E]/10 text-[#246B5E]"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {form.whyImage ? "Gambar Kustom Aktif" : "Gambar Bawaan (Default)"}
+                </span>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-4 items-start">
+                <div className="relative aspect-square w-36 sm:w-40 max-h-40 overflow-hidden rounded-2xl border border-border bg-slate-50 shrink-0 shadow-xs">
+                  <img
+                    src={form.whyImage || why960Webp}
+                    alt="Why Section Preview"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="space-y-2.5 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 rounded-xl bg-[#4E427F] text-white px-3.5 py-2 font-semibold hover:bg-[#3D3366] cursor-pointer shadow-xs transition-colors">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingWhy ? "Mengunggah..." : "Upload Gambar Why Section"}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/avif"
+                        disabled={uploadingWhy}
+                        onChange={(e) => handleImageUpload(e, "whyImage")}
+                        className="hidden"
+                      />
+                    </label>
+                    {form.whyImage && (
+                      <button
+                        type="button"
+                        onClick={() => setForm({ ...form, whyImage: null })}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-white px-3 py-2 font-medium text-muted-foreground hover:text-red-600 hover:border-red-200 transition-colors"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        Reset ke Default
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed text-[11px]">
+                    Rekomendasi rasio 1:1 (persegi) atau 4:3 (min. 800px). Sistem otomatis
+                    mengonversi ke WebP untuk performa maksimal.
+                  </p>
+                  {form.whyImage && (
+                    <p className="text-[11px] text-muted-foreground truncate max-w-sm">
+                      URL: <code className="text-[#4E427F] font-mono">{form.whyImage}</code>
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Program & About */}
-      <div className="soft-card p-6 bg-white space-y-4">
-        <h2 className="font-display text-lg font-bold border-b border-border pb-2">
-          3. Program, About & Contact Information
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold mb-1">Program Page Headline</label>
-            <input
-              value={form.programHeadline}
-              onChange={(e) => setForm({ ...form, programHeadline: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold mb-1">Program Page Description</label>
-            <textarea
-              rows={2}
-              value={form.programDescription}
-              onChange={(e) => setForm({ ...form, programDescription: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold mb-1">
-              Program Themes (comma-separated)
-            </label>
-            <input
-              value={themesText}
-              onChange={(e) => setThemesText(e.target.value)}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
+      {subTab === "pages" && (
+        <div className="soft-card p-6 bg-white space-y-4">
+          <h2 className="font-display text-lg font-bold border-b border-border pb-2">
+            Program & About Pages Content
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold mb-1">Program Page Headline</label>
+              <input
+                value={form.programHeadline}
+                onChange={(e) => setForm({ ...form, programHeadline: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold mb-1">Program Page Description</label>
+              <textarea
+                rows={2}
+                value={form.programDescription}
+                onChange={(e) => setForm({ ...form, programDescription: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold mb-1">
+                Program Themes (comma-separated)
+              </label>
+              <input
+                value={themesText}
+                onChange={(e) => setThemesText(e.target.value)}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
 
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold mb-1">About Page Headline</label>
-            <input
-              value={form.aboutHeadline}
-              onChange={(e) => setForm({ ...form, aboutHeadline: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Mission Statement</label>
-            <textarea
-              rows={2}
-              value={form.aboutMission}
-              onChange={(e) => setForm({ ...form, aboutMission: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-xs"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Vision Statement</label>
-            <textarea
-              rows={2}
-              value={form.aboutVision}
-              onChange={(e) => setForm({ ...form, aboutVision: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-xs"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold mb-1">Approach Description</label>
-            <textarea
-              rows={2}
-              value={form.aboutApproach}
-              onChange={(e) => setForm({ ...form, aboutApproach: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-xs"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold mb-1">Primary Contact Organization</label>
-            <input
-              value={form.contactOrg}
-              onChange={(e) => setForm({ ...form, contactOrg: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Contact Email</label>
-            <input
-              value={form.contactEmail}
-              onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Contact Location</label>
-            <input
-              value={form.contactLocation}
-              onChange={(e) => setForm({ ...form, contactLocation: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Response Time Note</label>
-            <input
-              value={form.responseTimeNote}
-              onChange={(e) => setForm({ ...form, responseTimeNote: e.target.value })}
-              className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
-            />
+            <div className="sm:col-span-2 pt-2 border-t border-border">
+              <label className="block text-xs font-semibold mb-1">About Page Headline</label>
+              <input
+                value={form.aboutHeadline}
+                onChange={(e) => setForm({ ...form, aboutHeadline: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Mission Statement</label>
+              <textarea
+                rows={2}
+                value={form.aboutMission}
+                onChange={(e) => setForm({ ...form, aboutMission: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Vision Statement</label>
+              <textarea
+                rows={2}
+                value={form.aboutVision}
+                onChange={(e) => setForm({ ...form, aboutVision: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-xs"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold mb-1">Approach Description</label>
+              <textarea
+                rows={2}
+                value={form.aboutApproach}
+                onChange={(e) => setForm({ ...form, aboutApproach: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-xs"
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* SEO & Contact Info Extension */}
+      {subTab === "seo" && (
+        <div className="soft-card p-6 bg-white space-y-4">
+          <h2 className="font-display text-lg font-bold border-b border-border pb-2">
+            Contact & Organization Information
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Primary Contact Organization
+              </label>
+              <input
+                value={form.contactOrg}
+                onChange={(e) => setForm({ ...form, contactOrg: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Contact Email</label>
+              <input
+                value={form.contactEmail}
+                onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Contact Location</label>
+              <input
+                value={form.contactLocation}
+                onChange={(e) => setForm({ ...form, contactLocation: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Response Time Note</label>
+              <input
+                value={form.responseTimeNote}
+                onChange={(e) => setForm({ ...form, responseTimeNote: e.target.value })}
+                className="w-full rounded-xl border border-border px-3.5 py-2 text-sm"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="flex justify-end">
         <button

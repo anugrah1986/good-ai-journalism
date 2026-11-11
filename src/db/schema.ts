@@ -63,12 +63,14 @@ export const siteSettings = mysqlTable("site_settings", {
   heroHighlight: varchar("hero_highlight", { length: 191 }).notNull(),
   heroSubtitle: text("hero_subtitle").notNull(),
   heroFieldNote: varchar("hero_field_note", { length: 255 }).notNull(),
+  heroImage: varchar("hero_image", { length: 500 }),
   whyEyebrow: varchar("why_eyebrow", { length: 191 }).notNull(),
   whyTitle: varchar("why_title", { length: 255 }).notNull(),
   whyHighlight: varchar("why_highlight", { length: 191 }).notNull(),
   whyParagraph1: text("why_paragraph_1").notNull(),
   whyParagraph2: text("why_paragraph_2").notNull(),
   whyParagraph3: text("why_paragraph_3").notNull(),
+  whyImage: varchar("why_image", { length: 500 }),
 
   // Program Page
   programHeadline: varchar("program_headline", { length: 255 }).notNull(),

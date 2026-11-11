@@ -490,12 +490,14 @@ export async function handleUpdateSiteSettings(data: {
   heroHighlight: string;
   heroSubtitle: string;
   heroFieldNote: string;
+  heroImage?: string | null;
   whyEyebrow: string;
   whyTitle: string;
   whyHighlight: string;
   whyParagraph1: string;
   whyParagraph2: string;
   whyParagraph3: string;
+  whyImage?: string | null;
   programHeadline: string;
   programDescription: string;
   programThemes: string[];
@@ -518,6 +520,8 @@ export async function handleUpdateSiteSettings(data: {
       ...data,
       siteUrl: sanitizeUrl(data.siteUrl, "https://goodai.id"),
       ogImage: sanitizeUrl(data.ogImage, "/logo.png"),
+      heroImage: data.heroImage ? sanitizeUrl(data.heroImage, "") || null : null,
+      whyImage: data.whyImage ? sanitizeUrl(data.whyImage, "") || null : null,
     })
     .where(eq(siteSettings.id, 1));
   invalidateCache();

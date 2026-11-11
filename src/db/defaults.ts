@@ -21,6 +21,7 @@ export const DEFAULT_SITE_SETTINGS = {
   heroSubtitle:
     "AI for Good Journalism explores how artificial intelligence can support journalists, strengthen environmental reporting, and expand access to reliable information through locally grounded knowledge and open collaboration.",
   heroFieldNote: "“Technology should serve journalism — not replace it.”",
+  heroImage: null,
 
   whyEyebrow: "Why this matters",
   whyTitle: "The future of AI depends on whose knowledge is represented.",
@@ -31,6 +32,7 @@ export const DEFAULT_SITE_SETTINGS = {
     "Yet the future of AI depends on whose stories are amplified, whose realities are included, and whose local knowledge shapes the systems being built.",
   whyParagraph3:
     "AI for Good Journalism explores how AI can become a meaningful tool for environmental journalism by connecting technology, local knowledge and newsroom practices.",
+  whyImage: null,
 
   programHeadline: "Exploring what responsible AI could mean for journalism.",
   programDescription:
@@ -244,6 +246,7 @@ export const DEFAULT_RESOURCES: Array<{
   language: string;
   publishedDateLabel: string;
   tint: string;
+  thumbnailUrl?: string | null;
   isFeatured: boolean;
   isPublished: boolean;
   metaTitle: string;

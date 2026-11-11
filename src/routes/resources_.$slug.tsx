@@ -121,6 +121,11 @@ function ResourceDetailPage() {
           </div>
 
           <aside className="soft-card p-5 sm:p-6 md:p-8 lg:sticky lg:top-28">
+            {r.thumbnailUrl && (
+              <div className="mb-6 aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-slate-100 shadow-xs">
+                <img src={r.thumbnailUrl} alt={r.title} className="h-full w-full object-cover" />
+              </div>
+            )}
             <p className="eyebrow">Resource details</p>
             <dl className="mt-5 space-y-4 text-xs border-b border-border pb-6">
               <div className="flex items-center justify-between">
@@ -146,7 +151,13 @@ function ResourceDetailPage() {
             <div className="mt-6 space-y-3">
               <a
                 href={r.fileUrl || "#"}
-                download={r.fileType !== "Web" ? "" : undefined}
+                download={
+                  r.fileType !== "Web" && r.fileUrl && !r.fileUrl.startsWith("http")
+                    ? ""
+                    : undefined
+                }
+                target={r.fileUrl?.startsWith("http") ? "_blank" : undefined}
+                rel={r.fileUrl?.startsWith("http") ? "noopener noreferrer" : undefined}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#4E427F] text-white px-5 py-3 text-xs font-semibold hover:bg-[#3D3366] transition-colors shadow-xs text-center"
               >
                 <Download className="h-4 w-4" /> Download Resource ({r.fileType})
