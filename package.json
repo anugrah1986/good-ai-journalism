@@ -1,5 +1,17 @@
 {
-  "name": "tanstack_start_ts",
+  "name": "good-ai-journalism",
+  "version": "1.0.0",
+  "description": "Web platform and CMS for AI for Good Journalism — an international initiative exploring responsible AI for environmental journalism in Indonesia.",
+  "license": "GPL-3.0-or-later",
+  "author": "Konsorsium Good AI",
+  "homepage": "https://goodai.id",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anugrah1986/good-ai-journalism.git"
+  },
+  "bugs": {
+    "url": "https://github.com/anugrah1986/good-ai-journalism/issues"
+  },
   "private": true,
   "sideEffects": false,
   "type": "module",

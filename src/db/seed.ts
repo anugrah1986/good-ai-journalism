@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2025-2026 Konsorsium Good AI
+
 import { db, pool } from "./index";
 import { users, siteSettings, journeyPhases, resources, partners } from "./schema";
 import {
@@ -12,21 +15,26 @@ import { eq } from "drizzle-orm";
 async function main() {
   console.log("🌱 Seeding MySQL database `good_ai_journalism`...");
 
-  const existingAdmin = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, "admin@aiforgoodjournalism.com"));
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  const adminName = process.env.ADMIN_NAME?.trim() || "Editorial Admin";
 
-  if (existingAdmin.length === 0) {
-    await db.insert(users).values({
-      email: "admin@aiforgoodjournalism.com",
-      name: "Editorial Admin",
-      passwordHash: hashPassword("admin123"),
-      role: "admin",
-    });
-    console.log("  ✓ Created default admin: admin@aiforgoodjournalism.com / admin123");
+  if (adminEmail && adminPassword) {
+    const existingAdmin = await db.select().from(users).where(eq(users.email, adminEmail));
+
+    if (existingAdmin.length === 0) {
+      await db.insert(users).values({
+        email: adminEmail,
+        name: adminName,
+        passwordHash: hashPassword(adminPassword),
+        role: "admin",
+      });
+      console.log(`  ✓ Created initial admin user: ${adminEmail}`);
+    } else {
+      console.log(`  • Admin user already exists: ${adminEmail}`);
+    }
   } else {
-    console.log("  • Admin user already exists");
+    console.log("  • Skipped admin seed (set ADMIN_EMAIL and ADMIN_PASSWORD in .env)");
   }
 
   const existingSettings = await db.select().from(siteSettings).where(eq(siteSettings.id, 1));
@@ -35,10 +43,7 @@ async function main() {
     await db.insert(siteSettings).values(DEFAULT_SITE_SETTINGS);
     console.log("  ✓ Seeded site_settings");
   } else {
-    if (
-      existingSettings[0].siteUrl === "https://www.aiforgoodjournalism.com" ||
-      existingSettings[0].siteUrl === "https://goodai.hahabid.com"
-    ) {
+    if (existingSettings[0].siteUrl === "https://www.aiforgoodjournalism.com") {
       await db
         .update(siteSettings)
         .set({ siteUrl: "https://goodai.id" })

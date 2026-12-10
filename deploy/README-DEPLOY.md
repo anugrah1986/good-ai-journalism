@@ -1,6 +1,6 @@
 # Panduan Deployment VPS Node.js & GitHub Actions CI/CD
 
-Dokumen ini menjelaskan langkah-langkah menyiapkan **VPS Node.js (Ubuntu/Debian)** dari awal hingga terhubung otomatis dengan **GitHub Actions CI/CD** ([`.github/workflows/deploy.yml`](file:///Users/developermac/Documents/ANP/good-ai-journalism/.github/workflows/deploy.yml)).
+Dokumen ini menjelaskan langkah-langkah menyiapkan **VPS Node.js (Ubuntu/Debian)** dari awal hingga terhubung otomatis dengan **GitHub Actions CI/CD** ([`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)).
 
 ---
 
@@ -48,9 +48,18 @@ Isi file `.env` di VPS:
 
 ```env
 DATABASE_URL="mysql://goodai_user:GantiPasswordKuatDisini123!@127.0.0.1:3306/good_ai_journalism"
-SITE_URL="https://goodai.id"
-SESSION_SECRET="isi-dengan-string-acak-minimal-32-karakter"
+SITE_URL="https://example.com"
 PORT="3005"
+
+# Opsional: dipakai `npm run db:seed` untuk membuat akun admin CMS awal
+ADMIN_EMAIL="admin@example.com"
+ADMIN_PASSWORD="GantiPasswordAdminKuatDisini!"
+```
+
+Batasi izin akses file `.env`:
+
+```bash
+chmod 600 .env
 ```
 
 ### 1.4. Jalankan Deploy Pertama Kali
@@ -66,24 +75,31 @@ pm2 save
 
 ---
 
-## 2. Konfigurasi Nginx (Cloudflare Flexible SSL)
+## 2. Konfigurasi Nginx (Reverse Proxy & HTTPS)
 
-Karena domain **`https://goodai.id`** menggunakan **Cloudflare Flexible SSL**, enkripsi HTTPS ditangani di sisi Cloudflare dan diteruskan ke VPS melalui HTTP Port 80 (tidak perlu generate sertifikat Certbot di server):
+Salin template konfigurasi Nginx, ganti `example.com` dengan domain Anda, lalu aktifkan konfigurasi:
 
 ```bash
-sudo cp /var/www/good-ai-journalism/deploy/nginx.conf /etc/nginx/sites-available/goodai.id.conf
-sudo ln -sf /etc/nginx/sites-available/goodai.id.conf /etc/nginx/sites-enabled/goodai.id.conf
+sudo cp /var/www/good-ai-journalism/deploy/nginx.conf /etc/nginx/sites-available/good-ai-journalism.conf
+sudo nano /etc/nginx/sites-available/good-ai-journalism.conf
+sudo ln -sf /etc/nginx/sites-available/good-ai-journalism.conf /etc/nginx/sites-enabled/good-ai-journalism.conf
 sudo nginx -t && sudo systemctl reload nginx
+```
+
+Aktifkan HTTPS menggunakan Certbot (Let's Encrypt) atau TLS termination dengan enkripsi end-to-end:
+
+```bash
+sudo certbot --nginx -d example.com -d www.example.com
 ```
 
 ---
 
 ## 3. Konfigurasi GitHub Actions Secrets (Auto-Deploy)
 
-Setiap kali Anda melakukan `git push origin main`, workflow [`.github/workflows/deploy.yml`](file:///Users/developermac/Documents/ANP/good-ai-journalism/.github/workflows/deploy.yml) akan otomatis:
+Setiap kali Anda melakukan `git push origin main`, workflow [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) akan otomatis:
 
 1. Menjalankan **Lint & Build Verification** di GitHub runner.
-2. Masuk ke VPS via SSH dan menjalankan [`scripts/deploy-vps.sh`](file:///Users/developermac/Documents/ANP/good-ai-journalism/scripts/deploy-vps.sh).
+2. Masuk ke VPS via SSH dan menjalankan [`scripts/deploy-vps.sh`](../scripts/deploy-vps.sh).
 
 Buka repositori GitHub Anda → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, lalu tambahkan:
 
@@ -105,8 +121,10 @@ Untuk mencadangkan database MySQL secara otomatis setiap pukul 02:00 pagi (disim
 crontab -e
 ```
 
+Pastikan kredensial backup (`DB_NAME`, `DB_USER`, `DB_PASS`) disimpan di `/var/www/good-ai-journalism/.env` (dengan izin `chmod 600 .env`) atau di `~/.my.cnf` (`chmod 600 ~/.my.cnf`) — **jangan** menuliskan password database langsung di baris crontab.
+
 Tambahkan baris berikut di paling bawah:
 
 ```cron
-0 2 * * * DB_USER=goodai_user DB_PASS='GantiPasswordKuatDisini123!' /var/www/good-ai-journalism/scripts/backup-mysql.sh >> /var/www/good-ai-journalism/logs/backup.log 2>&1
+0 2 * * * /var/www/good-ai-journalism/scripts/backup-mysql.sh >> /var/www/good-ai-journalism/logs/backup.log 2>&1
 ```

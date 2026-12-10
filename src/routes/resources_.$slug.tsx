@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2025-2026 Konsorsium Good AI
+
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Download, Calendar, Globe, FileText, ArrowUpRight } from "lucide-react";
 import { getResourceBySlugServerFn } from "@/functions/cms-fns";

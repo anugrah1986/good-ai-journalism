@@ -28,7 +28,6 @@ if [ ! -f ".env" ] && [ -f "$HOME/.good-ai-journalism.env.bak" ]; then
   cp -f "$HOME/.good-ai-journalism.env.bak" ".env"
 fi
 if [ -f ".env" ]; then
-  sed -i 's|https://goodai.hahabid.com|https://goodai.id|g' .env 2>/dev/null || true
   cp -f ".env" "$HOME/.good-ai-journalism.env.bak" 2>/dev/null || true
   echo "✅ Loaded .env configuration from $APP_DIR/.env"
   set -a

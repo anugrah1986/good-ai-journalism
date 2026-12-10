@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2025-2026 Konsorsium Good AI
+
 import fs from "node:fs";
 import path from "node:path";
 import { drizzle } from "drizzle-orm/mysql2";
@@ -8,7 +11,6 @@ function resolveDatabaseUrl(): string {
   const candidates = [
     path.resolve(process.cwd(), ".env"),
     path.resolve(process.cwd(), "..", ".env"),
-    "d:\\Intern\\good-ai-journalism\\.env",
     "/var/www/good-ai-journalism/.env",
   ];
 

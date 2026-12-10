@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2025-2026 Konsorsium Good AI
+
 import { randomBytes } from "node:crypto";
 import { mkdir, writeFile, copyFile, access } from "node:fs/promises";
 import path from "node:path";
@@ -227,8 +230,7 @@ export async function fetchPublicSiteData() {
 
       const rawSettings = settingsRows[0] ?? DEFAULT_SITE_SETTINGS;
       const normalizedSiteUrl =
-        rawSettings.siteUrl === "https://www.aiforgoodjournalism.com" ||
-        rawSettings.siteUrl === "https://goodai.hahabid.com"
+        rawSettings.siteUrl === "https://www.aiforgoodjournalism.com"
           ? "https://goodai.id"
           : rawSettings.siteUrl;
 
@@ -428,8 +430,7 @@ export async function handleGetAdminDashboardData() {
 
   const rawSettings = settingsRows[0] ?? DEFAULT_SITE_SETTINGS;
   const normalizedSiteUrl =
-    rawSettings.siteUrl === "https://www.aiforgoodjournalism.com" ||
-    rawSettings.siteUrl === "https://goodai.hahabid.com"
+    rawSettings.siteUrl === "https://www.aiforgoodjournalism.com"
       ? "https://goodai.id"
       : rawSettings.siteUrl;
 

@@ -1,5 +1,8 @@
 name: CI & Deploy to VPS Node.js
 
+permissions:
+  contents: read
+
 on:
   push:
     branches:
@@ -86,7 +89,7 @@ jobs:
             if [ ! -d ".git" ]; then
               echo "🔧 Restoring .git repository in $APP_DIR..."
               git init -b main
-              git remote add origin git@github.com:anugrah1986/good-ai-journalism.git || git remote set-url origin git@github.com:anugrah1986/good-ai-journalism.git
+              git remote add origin "git@github.com:${{ github.repository }}.git" || git remote set-url origin "git@github.com:${{ github.repository }}.git"
             fi
             git fetch origin main
             git reset --hard origin/main

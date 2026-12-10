@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2025-2026 Konsorsium Good AI
+
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Logo } from "./Logo";
@@ -125,9 +128,26 @@ export function Footer({
       <div className="border-t border-border">
         <div className="container-x py-5 sm:py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground text-center sm:text-left">
           <p>
-            © {new Date().getFullYear()} {siteName} — Open by design.
+            © 2025–{new Date().getFullYear()} Konsorsium Good AI ({siteName}) — Licensed under{" "}
+            <a
+              href="https://www.gnu.org/licenses/gpl-3.0.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#4E427F] underline-offset-4 hover:underline"
+            >
+              GNU GPL v3.0 or later
+            </a>
+            .
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="https://github.com/anugrah1986/good-ai-journalism"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted-foreground hover:text-[#4E427F] underline-offset-4 hover:underline font-medium"
+            >
+              GitHub
+            </a>
             <span>goodai.id</span>
             <Link
               to="/admin"

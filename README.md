@@ -1,742 +1,157 @@
-# The Good AI Lab
+# AI for Good Journalism
 
-Design an International Program Landing Page for "The Good AI!"
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
+[![Content: CC BY-SA 4.0](https://img.shields.io/badge/Content-CC%20BY--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-sa/4.0/)
 
-Create a premium, modern, highly visual landing page for an international initiative called The Good AI!
+Web platform and built-in CMS for **AI for Good Journalism**, an international research and collaboration initiative exploring responsible Artificial Intelligence for environmental journalism in Indonesia — initiated by **Icebauhaus**, **Labtek Indie**, and **BandungBergerak** (**Konsorsium Good AI**).
 
-This is NOT a news website.
-
-This is NOT a startup landing page.
-
-This is NOT a SaaS product.
-
-Instead, create a website that presents an international research and collaboration initiative exploring responsible Artificial Intelligence for Environmental Journalism in Indonesia.
-
-The website should feel like a hybrid between:
-
-- Mozilla Foundation
-
-- MIT Media Lab
-
-- Google PAIR
-
-- Partnership on AI
-
-- IDEO.org
-
-- Climate TRACE
-
-The overall impression should communicate:
-
-Responsible AI
-
-Open Knowledge
-
-Human-centered Technology
-
-Research
-
-Environmental Journalism
-
-Collaboration
-
-Transparency
-
-Trust
-
-Curiosity
+- **Live site**: <https://goodai.id>
+- **Repository**: <https://github.com/anugrah1986/good-ai-journalism>
 
 ---
 
-Brand Positioning
+## Features
 
-The Good AI! is a collaborative initiative developed by:
-
-• Icebauhaus
-
-• Labtek Indie
-
-• BandungBergerak
-
-The initiative explores how Artificial Intelligence can responsibly support environmental journalism through research, experimentation, co-creation, and open education resources.
-
-The website should emphasize:
-
-Technology should serve journalism—not replace it.
-
-AI should strengthen public-interest journalism while respecting local knowledge, editorial independence, transparency, and inclusiveness.
-
-Everything should feel thoughtful, optimistic, and intellectually credible.
+- **Public Program Site (SSR)**: Home, Program, Journey timeline, Open Education Resources (OER) library with category filtering and detail pages, About, and Contact pages.
+- **Built-in CMS (`/admin`)**: Session-authenticated admin dashboard with user/role management, site settings, homepage banner uploads, journey phase editor, partner profiles, OER catalog with cover/file uploads, contact submissions inbox, and newsletter subscriber management.
+- **SEO & Performance**: Server-side rendering via TanStack Start & Nitro, dynamic `/sitemap.xml`, `robots.txt`, responsive WebP/AVIF assets, and self-hosted Montserrat variable font.
+- **Security Controls**: Salted `scrypt` password hashing, SHA-256 hashed session tokens in MySQL, in-memory rate limiting, upload extension/size validation, and HTML/URL sanitization for rich CMS content.
 
 ---
 
-Audience
+## Tech Stack
 
-Journalists
-
-Researchers
-
-Media Organizations
-
-Academics
-
-Students
-
-Technology Practitioners
-
-Civil Society Organizations
-
-Funders
-
-International Partners
-
-Policy Makers
-
-General Public
+- **Framework**: [TanStack Start](https://tanstack.com/start) + [TanStack Router](https://tanstack.com/router) + [TanStack Query](https://tanstack.com/query)
+- **Server Runtime**: [Nitro](https://nitro.build/) (Node.js preset)
+- **UI**: React 19, TypeScript, Tailwind CSS v4, Radix UI / shadcn/ui, Lucide icons
+- **Forms & Validation**: React Hook Form, Zod
+- **Database & ORM**: MySQL / MariaDB (`mysql2`), [Drizzle ORM](https://orm.drizzle.team/), `drizzle-kit`
+- **Media Processing**: `sharp`
+- **Tooling**: Vite 8, ESLint 9, Prettier 3, `tsx`
 
 ---
 
-Overall Design Language
+## Prerequisites
 
-Theme
-
-Human × AI × Environment
-
-Keywords
-
-Clean
-
-Editorial
-
-Research-driven
-
-Sophisticated
-
-International
-
-Optimistic
-
-Collaborative
-
-Open
-
-Modern
-
-Minimal
-
-Calm
-
-Premium
-
-Avoid
-
-Cyberpunk
-
-Dark UI
-
-Futuristic neon
-
-Robot illustrations
-
-AI clichés
-
-Circuit board graphics
-
-Stock technology photos
-
-Corporate SaaS layouts
-
-Instead use
-
-People
-
-Nature
-
-Journalists
-
-Field research
-
-Workshops
-
-Sketches
-
-Maps
-
-Knowledge
-
-Documents
-
-Open collaboration
-
-Editorial photography
-
-Illustrations
-
-Organic abstract shapes
-
-Soft gradients
-
-Minimal icons
+- **Node.js** `22.x` LTS and **npm**
+- **MySQL 8+** or **MariaDB 10.6+**
 
 ---
 
-Color Palette
+## Local Development
 
-Primary
+1. **Clone the repository**
 
-White (#FFFFFF)
+   ```bash
+   git clone https://github.com/anugrah1986/good-ai-journalism.git
+   cd good-ai-journalism
+   ```
 
-Secondary
+2. **Install dependencies**
 
-Very Light Gray (#F7F8FA)
+   ```bash
+   npm ci
+   ```
 
-Accent Green (#76B587)
+3. **Create your database**
 
-Accent Blue (#4A8CFF)
+   ```sql
+   CREATE DATABASE good_ai_journalism CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
 
-Soft Purple (#9D8CFF)
+4. **Configure environment variables**
 
-Warm Sand (#F4F0E8)
+   ```bash
+   cp .env.example .env
+   ```
 
-Text
+   Edit `.env`:
 
-Charcoal (#202124)
+   ```env
+   DATABASE_URL="mysql://root:password@127.0.0.1:3306/good_ai_journalism"
+   SITE_URL="http://localhost:3000"
+   PORT="3005"
 
-Light Gray (#6B7280)
+   # Optional: set when running `npm run db:seed` to create the initial CMS admin account
+   ADMIN_EMAIL="admin@example.com"
+   ADMIN_PASSWORD="change-to-a-strong-password"
+   ```
 
-The website should feel bright and breathable.
+   > If `ADMIN_EMAIL` or `ADMIN_PASSWORD` is left empty, `npm run db:seed` seeds the default site content and skips creating an admin user.
 
----
+5. **Push the schema and seed initial data**
 
-Typography
+   ```bash
+   npm run db:push
+   npm run db:seed
+   ```
 
-Elegant modern sans serif
+6. **Start the dev server**
 
-Large editorial headings
+   ```bash
+   npm run dev
+   ```
 
-Generous spacing
-
-Comfortable reading
-
-High readability
-
-Sophisticated hierarchy
-
-Rounded cards
-
-Soft shadows
-
-Minimal borders
-
----
-
-Navigation
-
-Sticky navigation
-
-Logo
-
-Home
-
-Program
-
-Journey
-
-Open Resources
-
-About
-
-Contact
-
-Primary CTA
-
-Explore Resources
-
-Secondary CTA
-
-Follow the Journey
+   > Note: The files tracked under `public/resources/` are lightweight placeholder stubs for local development. Replace them with real publications or upload files via `/admin`.
 
 ---
 
-Homepage
+## Available Scripts
 
-Hero Section
-
-Large immersive hero
-
-Editorial photography or illustration showing journalism, environment, and technology working together.
-
-Headline
-
-Building Responsible AI for Environmental Journalism in Indonesia
-
-Subheadline
-
-The Good AI! explores how artificial intelligence can support journalists, strengthen environmental reporting, and expand access to reliable information through locally grounded knowledge and open collaboration.
-
-Primary Button
-
-Explore the Program
-
-Secondary Button
-
-View Open Resources
-
-Include subtle animated background shapes inspired by flowing knowledge and environmental systems.
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start Vite + TanStack Start development server |
+| `npm run build` | Build production SSR bundle (`.output/`) |
+| `npm run build:dev` | Build bundle in development mode |
+| `npm run preview` | Preview built output locally |
+| `npm run lint` | Run ESLint and Prettier checks across the repo |
+| `npm run format` | Format codebase with Prettier |
+| `npm run db:push` | Sync Drizzle schema (`src/db/schema.ts`) to MySQL |
+| `npm run db:seed` | Seed default settings, phases, partners, resources, and optional initial admin |
 
 ---
 
-Why This Matters
-
-Two-column layout
-
-Large editorial typography
-
-Explain
-
-Artificial intelligence is transforming the way information is produced, distributed, and consumed.
-
-Yet the future of AI depends on whose knowledge is represented, whose stories are amplified, and whose realities are included.
-
-The Good AI! explores how AI can become a meaningful tool for environmental journalism by connecting technology, local knowledge, and newsroom practices.
-
-Include an accompanying illustration combining journalism, nature, and AI.
-
----
-
-Project at a Glance
-
-Display four elegant cards
-
-Partners
-
-Icebauhaus
-
-Labtek Indie
-
-BandungBergerak
-
-Focus
-
-AI
-
-Environmental Journalism
-
-Open Knowledge
-
-Approach
-
-Research
-
-Experimentation
-
-Co-Creation
-
-Outputs
-
-Research
-
-Workshops
-
-Open Resources
-
-Public Documentation
-
----
-
-Featured Highlights
-
-Timeline preview
-
-Research
-
-Workshop
-
-Experiment
-
-Publication
-
-OER
-
-Each card links deeper into the website.
-
----
-
-Program Page
-
-Hero
-
-About The Good AI
-
-Explain
-
-The rapid development of Artificial Intelligence creates both opportunities and challenges for journalism.
-
-Discuss
-
-Bias
-
-Transparency
-
-Accountability
-
-Editorial Independence
-
-Local Knowledge
-
-Human-centered AI
-
-Objectives
-
-Present as four large visual blocks
-
-Explore
-
-Experiment
-
-Document
-
-Share
-
-Each objective includes a concise description and supporting iconography.
-
----
-
-Journey Page
-
-Create an elegant vertical timeline with alternating content blocks.
-
-Each phase includes:
-
-Illustration
-
-Description
-
-Key outputs
-
-Supporting media
-
-Milestones
-
-Timeline Stages
-
-Research & Discovery
-
-Understanding Newsroom Needs
-
-Co-creation Workshops
-
-AI Experimentation
-
-Documentation & Reflection
-
-Each stage should include expandable details and related resources.
-
----
-
-Open Education Resources (OER)
-
-Create a digital knowledge library.
-
-This should resemble an academic resource center rather than a downloads page.
-
-Include
-
-Search
-
-Filters
-
-Categories
-
-Grid layout
-
-Resource cards
-
-Preview thumbnails
-
-Each resource includes
-
-Title
-
-Category
-
-Description
-
-File Type
-
-Language
-
-Publication Date
-
-Download Button
-
-Categories
-
-Research
-
-Learning Materials
-
-Tools
-
-Documentation
-
-Featured resources appear at the top.
-
----
-
-About Page
-
-Hero
-
-About The Good AI
-
-Include
-
-Mission
-
-Vision
-
-Approach
-
-Values
-
-Transparency
-
-Openness
-
-Collaboration
-
-Responsible Innovation
-
-Partner Section
-
-Create beautiful profile cards.
-
-Icebauhaus
-
-International network focusing on innovation, digital development, media, and social transformation.
-
-Labtek Indie
-
-Human-centered technology studio from Indonesia focusing on research, design, and digital innovation.
-
-BandungBergerak
-
-Independent public-interest media organization committed to environmental journalism and constructive journalism.
-
----
-
-Contact
-
-Instead of a simple contact form, create a "Join the Conversation" section.
-
-Present four collaboration pathways.
-
-Partnership
-
-Media Collaboration
-
-Research Collaboration
-
-Feedback & Ideas
-
-Each option should have its own visual card explaining how visitors can contribute.
-
-Include a simple contact form below.
-
-Fields
-
-Name
-
-Organization
-
-Email
-
-Topic
-
-Message
-
-Primary Contact
-
-Labtek Indie
-
----
-
-Components
-
-Hero Banner
-
-Editorial Section
-
-Timeline
-
-Research Card
-
-Resource Card
-
-Partner Card
-
-Statistics Card
-
-Callout Block
-
-Quote Block
-
-FAQ
-
-Newsletter
-
-Contact Card
-
-Filter Chips
-
-Breadcrumb
-
-Search Modal
-
-Animated Timeline
-
-Download Button
-
----
-
-Accessibility
-
-WCAG AA compliant
-
-Semantic HTML
-
-Keyboard navigation
-
-ARIA labels
-
-Accessible color contrast
-
-Visible focus states
-
-Screen reader friendly
-
----
-
-SEO
-
-Server-side rendering ready
-
-Open Graph
-
-Twitter Cards
-
-Article Schema
-
-Organization Schema
-
-Breadcrumb Schema
-
-Sitemap
-
-Robots.txt
-
-Meta Title
-
-Meta Description
-
-Fast loading
-
-Image optimization
-
-Lazy loading
-
----
-
-Performance
-
-Optimized assets
-
-Responsive images
-
-Code splitting
-
-Minimal JavaScript
-
-Excellent Core Web Vitals
-
----
-
-Responsive Design
-
-Desktop
-
-Tablet
-
-Mobile
-
-Maintain elegant spacing and readability across all screen sizes.
-
----
-
-Micro-interactions
-
-Soft fade-in animations
-
-Smooth scrolling
-
-Animated timeline progression
-
-Subtle hover states
-
-Minimal motion
-
-No distracting effects
-
----
-
-Technology Stack
-
-React
-
-TypeScript
-
-Tailwind CSS
-
-shadcn/ui
-
-Framer Motion
-
-Component-based architecture
-
-Reusable design system
-
-Prepared for CMS integration
-
----
-
-Final Goal
-
-Create an internationally credible program website that feels like a research initiative rather than a corporate project.
-
-The experience should communicate openness, collaboration, responsible innovation, and public-interest journalism while remaining elegant, human-centered, visually refined, and easy to explore.
-
-The final design should be suitable for linking from the official Icebauhaus website and should meet the visual quality expected by international partners, foundations, and research organizations.
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://good-ai-journalism.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/d48172a9-c0cd-4743-a8c9-4d23ae8230d6).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+## Project Structure
+
+```text
+.
+├── .github/            # CI/CD workflow and Issue/PR templates
+├── deploy/             # Generic Nginx reverse proxy template and deployment guide
+├── public/             # Static files (favicons, self-hosted font, placeholder OER files)
+├── scripts/            # VPS deployment and MySQL daily backup scripts
+└── src/
+    ├── assets/         # Optimized site imagery
+    ├── components/
+    │   ├── site/       # Navigation, footer, logo, decorative shapes
+    │   └── ui/         # Reusable Radix/shadcn UI primitives
+    ├── db/             # Drizzle schema, connection resolver, defaults, and seed script
+    ├── functions/      # Server functions, CMS logic, password hashing, security helpers
+    ├── hooks/          # React hooks
+    ├── lib/            # Caching, error handling, and shared utilities
+    └── routes/         # TanStack Router file-based pages, admin routes, and sitemap
 ```
+
+---
+
+## Deployment
+
+See [deploy/README-DEPLOY.md](./deploy/README-DEPLOY.md) for VPS deployment instructions using Node.js 22, PM2, MySQL, Nginx, automated backups, and GitHub Actions.
+
+---
+
+## Contributing & Security
+
+- Please read [CONTRIBUTING.md](./CONTRIBUTING.md) and our [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) before opening a pull request.
+- To report a security vulnerability privately, see [SECURITY.md](./SECURITY.md).
+- Release history is tracked in [CHANGELOG.md](./CHANGELOG.md).
+
+---
+
+## License
+
+Different parts of this repository are released under separate licenses (see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for full details):
+
+- **Source code**: Copyright (C) 2025–2026 **Konsorsium Good AI**. Licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`). See [LICENSE](./LICENSE).
+- **Editorial content & Open Education Resources (`public/resources/*`)**: Unless noted otherwise, licensed under **Creative Commons Attribution-ShareAlike 4.0 International** (`CC BY-SA 4.0`).
+- **Fonts (`public/fonts/montserrat-latin-wght-normal.woff2`)**: Licensed under the **SIL Open Font License 1.1** (`OFL-1.1`).
+- **Brand assets & trademarks**: Logos and the names *AI for Good Journalism*, *The Good AI!*, *Konsorsium Good AI*, *Icebauhaus*, *Labtek Indie*, and *BandungBergerak* are **not** licensed for reuse implying official endorsement. Please replace brand assets if you fork and deploy your own instance.

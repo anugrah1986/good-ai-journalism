@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2025-2026 Konsorsium Good AI
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Wrench, Download } from "lucide-react";
 import { DynamicIcon } from "@/components/site/DynamicIcon";
